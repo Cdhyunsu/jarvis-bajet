@@ -1,0 +1,2864 @@
+<!DOCTYPE html>
+<html lang="ms" class="dark"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImU1MzJlZTE3NDhmMzVlYzA5NDhjNzI4ODgzMWYwYjZmZTU3OThhZWIiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIxNzg2NzM5NDg1MDU5MjMxMTcwOSIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzIxZmFjNGQxYzVmMTQ3M2RfamFydmlzX2JhamV0Lmh0bWwtNzUzIn0sImV4cCI6MTc5Njc0NTQzNiwiaWF0IjoxNzk2NzQxODM2LCJhbGciOiJSUzI1NiJ9.JZwCHKdsL-ibQOlPynt-g8NWh9tQFz3DIO8tUouThAFgFWxWsgrNR38LH9yaSiy0PyH_hCtAFh-yY2K9E4JTZ4qHfGfQZ0VzjeqtiOcLmlgJUrhsso67swUEimutc6iexfqC40FqZEqCgMGPLKlbZb1fiEen7R11VXhgaE3CAn4Co5oSgFDIcyiBKKFFfyiRZapvZHXynuduhGE8P0ybm7iq5tjp7zaFv_6uf2X8J_3FZed61b3s67n_6gdO2L2AesXSFGDfBxg6skuUUKAy1n_vSapDyPTyOxEs-mbxBJ5QWjqcI_IFeQPAgPWy4SXxds38neF2WzPwgXCdkM_kdg","c_21fac4d1c5f1473d_jarvis_bajet.html-753")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>J.A.R.V.I.S. // Sistem Kawalan Bajet Bulanan</title>
+    <!-- Konfigurasi PWA (Supaya boleh dipasang sebagai Aplikasi di Telefon & PC) -->
+    <meta name="theme-color" content="#030a14">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="JARVIS Bajet">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;rect width='100' height='100' rx='22' fill='%23030a14'/&gt;&lt;circle cx='50' cy='50' r='36' stroke='%2300f0ff' stroke-width='5' fill='none' stroke-dasharray='16 8'/&gt;&lt;circle cx='50' cy='50' r='22' stroke='%2300f0ff' stroke-width='4' fill='none'/&gt;&lt;circle cx='50' cy='50' r='10' fill='%2300f0ff'/&gt;&lt;/svg&gt;">
+    <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;rect width='100' height='100' rx='22' fill='%23030a14'/&gt;&lt;circle cx='50' cy='50' r='36' stroke='%2300f0ff' stroke-width='5' fill='none' stroke-dasharray='16 8'/&gt;&lt;circle cx='50' cy='50' r='22' stroke='%2300f0ff' stroke-width='4' fill='none'/&gt;&lt;circle cx='50' cy='50' r='10' fill='%2300f0ff'/&gt;&lt;/svg&gt;">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Orbitron (Futuristic HUD) & Inter (Clean Readability) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=Orbitron:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        hud: ['Orbitron', 'sans-serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        jarvis: {
+                            bg: '#030a14',
+                            panel: 'rgba(6, 20, 38, 0.78)',
+                            cyan: '#00f0ff',
+                            blue: '#0077ff',
+                            amber: '#ffb300',
+                            red: '#ff2a2a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Latar belakang grid futuristik & kesan scanline */
+        body {
+            background-color: #030a14;
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(0, 140, 255, 0.14) 0%, transparent 60%),
+                linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 32px 32px, 32px 32px;
+            color: #e2f1ff;
+            overflow-x: hidden;
+        }
+
+        /* Kesan Mod Amaran (Baki Negatif) */
+        body.alert-mode {
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(255, 42, 42, 0.22) 0%, transparent 65%),
+                linear-gradient(rgba(255, 42, 42, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 42, 42, 0.05) 1px, transparent 1px);
+        }
+
+        /* Panel Kaca HUD */
+        .hud-panel {
+            background: rgba(6, 20, 38, 0.75);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 240, 255, 0.22);
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.06), inset 0 0 15px rgba(0, 240, 255, 0.04);
+            transition: border-color 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        body.alert-mode .hud-panel {
+            border-color: rgba(255, 42, 42, 0.45);
+            box-shadow: 0 0 25px rgba(255, 42, 42, 0.14), inset 0 0 15px rgba(255, 42, 42, 0.06);
+        }
+
+        /* Animasi Teras J.A.R.V.I.S. (Arc Reactor) */
+        @keyframes spin-slow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes spin-reverse {
+            from { transform: rotate(360deg); }
+            to { transform: rotate(0deg); }
+        }
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.75; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.04); }
+        }
+        @keyframes alert-flash {
+            0%, 100% { box-shadow: 0 0 15px rgba(255, 42, 42, 0.4); }
+            50% { box-shadow: 0 0 35px rgba(255, 42, 42, 0.9); }
+        }
+
+        .ring-cw {
+            transform-origin: center;
+            animation: spin-slow 18s linear infinite;
+        }
+        .ring-ccw {
+            transform-origin: center;
+            animation: spin-reverse 12s linear infinite;
+        }
+        .core-pulse {
+            transform-origin: center;
+            animation: pulse-glow 2.5s ease-in-out infinite;
+        }
+        .alert-banner-pulse {
+            animation: alert-flash 1.4s ease-in-out infinite;
+        }
+
+        /* Scrollbar tersuai */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(3, 10, 20, 0.8);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 240, 255, 0.35);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 240, 255, 0.65);
+        }
+
+        /* Buang anak panah input number */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.left-3\.5{left:0.875rem}.right-4{right:1rem}.top-0{top:0px}.top-1\/2{top:50%}.top-4{top:1rem}.left-2\.5{left:0.625rem}.z-40{z-index:40}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.my-auto{margin-top:auto;margin-bottom:auto}.mb-1{margin-bottom:0.25rem}.mr-1{margin-right:0.25rem}.mt-0\.5{margin-top:0.125rem}.mt-2{margin-top:0.5rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-12{height:3rem}.h-2{height:0.5rem}.h-3{height:0.75rem}.h-32{height:8rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-8{height:2rem}.h-full{height:100%}.h-10{height:2.5rem}.h-2\.5{height:0.625rem}.h-6{height:1.5rem}.max-h-\[300px\]{max-height:300px}.max-h-\[440px\]{max-height:440px}.min-h-\[76px\]{min-height:76px}.min-h-screen{min-height:100vh}.w-12{width:3rem}.w-2{width:0.5rem}.w-3{width:0.75rem}.w-32{width:8rem}.w-8{width:2rem}.w-\[calc\(100\%-2rem\)\]{width:calc(100% - 2rem)}.w-full{width:100%}.w-10{width:2.5rem}.w-2\.5{width:0.625rem}.w-6{width:1.5rem}.min-w-0{min-width:0px}.max-w-7xl{max-width:80rem}.max-w-sm{max-width:24rem}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-y-1\/2{--tw-translate-y:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes ping{75%, 100%{transform:scale(2);opacity:0}}.animate-ping{animation:ping 1s cubic-bezier(0, 0, 0.2, 1) infinite}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}.cursor-pointer{cursor:pointer}.list-inside{list-style-position:inside}.list-decimal{list-style-type:decimal}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.items-baseline{align-items:baseline}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-0\.5{gap:0.125rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-3\.5{gap:0.875rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.gap-6{gap:1.5rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.self-start{align-self:flex-start}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-sm{border-radius:0.125rem}.rounded-xl{border-radius:0.75rem}.rounded-l-full{border-top-left-radius:9999px;border-bottom-left-radius:9999px}.rounded-r-full{border-top-right-radius:9999px;border-bottom-right-radius:9999px}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-b-2{border-bottom-width:2px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-amber-400\/70{border-color:rgb(251 191 36 / 0.7)}.border-amber-500\/20{border-color:rgb(245 158 11 / 0.2)}.border-amber-500\/25{border-color:rgb(245 158 11 / 0.25)}.border-amber-500\/30{border-color:rgb(245 158 11 / 0.3)}.border-blue-500\/20{border-color:rgb(59 130 246 / 0.2)}.border-cyan-400\/40{border-color:rgb(34 211 238 / 0.4)}.border-cyan-400\/50{border-color:rgb(34 211 238 / 0.5)}.border-cyan-400\/60{border-color:rgb(34 211 238 / 0.6)}.border-cyan-500\/15{border-color:rgb(6 182 212 / 0.15)}.border-cyan-500\/20{border-color:rgb(6 182 212 / 0.2)}.border-cyan-500\/30{border-color:rgb(6 182 212 / 0.3)}.border-emerald-400\/50{border-color:rgb(52 211 153 / 0.5)}.border-emerald-500\/20{border-color:rgb(16 185 129 / 0.2)}.border-emerald-500\/30{border-color:rgb(16 185 129 / 0.3)}.border-purple-400\/40{border-color:rgb(192 132 252 / 0.4)}.border-purple-500\/30{border-color:rgb(168 85 247 / 0.3)}.border-red-500{--tw-border-opacity:1;border-color:rgb(239 68 68 / var(--tw-border-opacity, 1))}.border-red-500\/30{border-color:rgb(239 68 68 / 0.3)}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-amber-400\/50{border-color:rgb(251 191 36 / 0.5)}.border-cyan-400\/70{border-color:rgb(34 211 238 / 0.7)}.border-emerald-400\/40{border-color:rgb(52 211 153 / 0.4)}.border-emerald-400\/70{border-color:rgb(52 211 153 / 0.7)}.border-purple-400\/30{border-color:rgb(192 132 252 / 0.3)}.border-red-400\/50{border-color:rgb(248 113 113 / 0.5)}.border-red-500\/40{border-color:rgb(239 68 68 / 0.4)}.border-blue-500\/30{border-color:rgb(59 130 246 / 0.3)}.border-cyan-500\/25{border-color:rgb(6 182 212 / 0.25)}.border-emerald-400{--tw-border-opacity:1;border-color:rgb(52 211 153 / var(--tw-border-opacity, 1))}.border-emerald-500\/40{border-color:rgb(16 185 129 / 0.4)}.border-pink-500\/30{border-color:rgb(236 72 153 / 0.3)}.border-slate-600{--tw-border-opacity:1;border-color:rgb(71 85 105 / var(--tw-border-opacity, 1))}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.bg-amber-500\/15{background-color:rgb(245 158 11 / 0.15)}.bg-blue-500{--tw-bg-opacity:1;background-color:rgb(59 130 246 / var(--tw-bg-opacity, 1))}.bg-blue-500\/15{background-color:rgb(59 130 246 / 0.15)}.bg-cyan-300\/90{background-color:rgb(103 232 249 / 0.9)}.bg-cyan-400{--tw-bg-opacity:1;background-color:rgb(34 211 238 / var(--tw-bg-opacity, 1))}.bg-cyan-500\/15{background-color:rgb(6 182 212 / 0.15)}.bg-cyan-500\/20{background-color:rgb(6 182 212 / 0.2)}.bg-cyan-950\/30{background-color:rgb(8 51 68 / 0.3)}.bg-cyan-950\/40{background-color:rgb(8 51 68 / 0.4)}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.bg-emerald-950\/40{background-color:rgb(2 44 34 / 0.4)}.bg-emerald-950\/50{background-color:rgb(2 44 34 / 0.5)}.bg-purple-400{--tw-bg-opacity:1;background-color:rgb(192 132 252 / var(--tw-bg-opacity, 1))}.bg-purple-500\/15{background-color:rgb(168 85 247 / 0.15)}.bg-red-400{--tw-bg-opacity:1;background-color:rgb(248 113 113 / var(--tw-bg-opacity, 1))}.bg-red-500{--tw-bg-opacity:1;background-color:rgb(239 68 68 / var(--tw-bg-opacity, 1))}.bg-red-600{--tw-bg-opacity:1;background-color:rgb(220 38 38 / var(--tw-bg-opacity, 1))}.bg-red-950\/30{background-color:rgb(69 10 10 / 0.3)}.bg-red-950\/95{background-color:rgb(69 10 10 / 0.95)}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/90{background-color:rgb(15 23 42 / 0.9)}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23 / var(--tw-bg-opacity, 1))}.bg-slate-950\/50{background-color:rgb(2 6 23 / 0.5)}.bg-slate-950\/60{background-color:rgb(2 6 23 / 0.6)}.bg-slate-950\/80{background-color:rgb(2 6 23 / 0.8)}.bg-slate-950\/90{background-color:rgb(2 6 23 / 0.9)}.bg-amber-500\/20{background-color:rgb(245 158 11 / 0.2)}.bg-black\/80{background-color:rgb(0 0 0 / 0.8)}.bg-cyan-500\/25{background-color:rgb(6 182 212 / 0.25)}.bg-emerald-500\/25{background-color:rgb(16 185 129 / 0.25)}.bg-emerald-950\/35{background-color:rgb(2 44 34 / 0.35)}.bg-purple-400\/80{background-color:rgb(192 132 252 / 0.8)}.bg-purple-950\/30{background-color:rgb(59 7 100 / 0.3)}.bg-red-500\/20{background-color:rgb(239 68 68 / 0.2)}.bg-red-950\/50{background-color:rgb(69 10 10 / 0.5)}.bg-slate-950\/70{background-color:rgb(2 6 23 / 0.7)}.bg-cyan-300\/95{background-color:rgb(103 232 249 / 0.95)}.bg-emerald-500\/20{background-color:rgb(16 185 129 / 0.2)}.bg-pink-500\/15{background-color:rgb(236 72 153 / 0.15)}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-amber-500{--tw-gradient-from:#f59e0b var(--tw-gradient-from-position);--tw-gradient-to:rgb(245 158 11 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-amber-500\/25{--tw-gradient-from:rgb(245 158 11 / 0.25) var(--tw-gradient-from-position);--tw-gradient-to:rgb(245 158 11 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-blue-600{--tw-gradient-from:#2563eb var(--tw-gradient-from-position);--tw-gradient-to:rgb(37 99 235 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-cyan-400{--tw-gradient-from:#22d3ee var(--tw-gradient-from-position);--tw-gradient-to:rgb(34 211 238 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-emerald-500{--tw-gradient-from:#10b981 var(--tw-gradient-from-position);--tw-gradient-to:rgb(16 185 129 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.to-blue-500{--tw-gradient-to:#3b82f6 var(--tw-gradient-to-position)}.to-cyan-500{--tw-gradient-to:#06b6d4 var(--tw-gradient-to-position)}.to-orange-500{--tw-gradient-to:#f97316 var(--tw-gradient-to-position)}.to-orange-500\/25{--tw-gradient-to:rgb(249 115 22 / 0.25) var(--tw-gradient-to-position)}.to-teal-400{--tw-gradient-to:#2dd4bf var(--tw-gradient-to-position)}.p-0\.5{padding:0.125rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-1\.5{padding:0.375rem}.p-3\.5{padding:0.875rem}.p-6{padding:1.5rem}.p-2{padding:0.5rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.pb-3{padding-bottom:0.75rem}.pl-12{padding-left:3rem}.pr-1{padding-right:0.25rem}.pr-4{padding-right:1rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-3{padding-top:0.75rem}.pl-9{padding-left:2.25rem}.pr-2\.5{padding-right:0.625rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.font-hud{font-family:Orbitron, sans-serif}.font-sans{font-family:Inter, sans-serif}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-2xl{font-size:1.5rem;line-height:2rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-semibold{font-weight:600}.font-medium{font-weight:500}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.tracking-widest{letter-spacing:0.1em}.text-amber-100{--tw-text-opacity:1;color:rgb(254 243 199 / var(--tw-text-opacity, 1))}.text-amber-200{--tw-text-opacity:1;color:rgb(253 230 138 / var(--tw-text-opacity, 1))}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-amber-300\/70{color:rgb(252 211 77 / 0.7)}.text-amber-300\/80{color:rgb(252 211 77 / 0.8)}.text-amber-300\/90{color:rgb(252 211 77 / 0.9)}.text-blue-300{--tw-text-opacity:1;color:rgb(147 197 253 / var(--tw-text-opacity, 1))}.text-blue-300\/80{color:rgb(147 197 253 / 0.8)}.text-cyan-100{--tw-text-opacity:1;color:rgb(207 250 254 / var(--tw-text-opacity, 1))}.text-cyan-200{--tw-text-opacity:1;color:rgb(165 243 252 / var(--tw-text-opacity, 1))}.text-cyan-200\/60{color:rgb(165 243 252 / 0.6)}.text-cyan-200\/70{color:rgb(165 243 252 / 0.7)}.text-cyan-300{--tw-text-opacity:1;color:rgb(103 232 249 / var(--tw-text-opacity, 1))}.text-cyan-300\/50{color:rgb(103 232 249 / 0.5)}.text-cyan-300\/70{color:rgb(103 232 249 / 0.7)}.text-cyan-300\/80{color:rgb(103 232 249 / 0.8)}.text-cyan-400{--tw-text-opacity:1;color:rgb(34 211 238 / var(--tw-text-opacity, 1))}.text-cyan-400\/70{color:rgb(34 211 238 / 0.7)}.text-cyan-50\/90{color:rgb(236 254 255 / 0.9)}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-purple-200{--tw-text-opacity:1;color:rgb(233 213 255 / var(--tw-text-opacity, 1))}.text-purple-300{--tw-text-opacity:1;color:rgb(216 180 254 / var(--tw-text-opacity, 1))}.text-purple-300\/70{color:rgb(216 180 254 / 0.7)}.text-red-200{--tw-text-opacity:1;color:rgb(254 202 202 / var(--tw-text-opacity, 1))}.text-red-300{--tw-text-opacity:1;color:rgb(252 165 165 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-emerald-100{--tw-text-opacity:1;color:rgb(209 250 229 / var(--tw-text-opacity, 1))}.text-emerald-300\/70{color:rgb(110 231 183 / 0.7)}.text-emerald-300\/80{color:rgb(110 231 183 / 0.8)}.text-purple-100{--tw-text-opacity:1;color:rgb(243 232 255 / var(--tw-text-opacity, 1))}.text-red-300\/70{color:rgb(252 165 165 / 0.7)}.text-red-400{--tw-text-opacity:1;color:rgb(248 113 113 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-cyan-400\/80{color:rgb(34 211 238 / 0.8)}.text-pink-300{--tw-text-opacity:1;color:rgb(249 168 212 / var(--tw-text-opacity, 1))}.text-transparent{color:transparent}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.line-through{-webkit-text-decoration-line:line-through;text-decoration-line:line-through}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.placeholder-slate-500::placeholder{--tw-placeholder-opacity:1;color:rgb(100 116 139 / var(--tw-placeholder-opacity, 1))}.opacity-75{opacity:0.75}.shadow{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-\[0_0_15px_rgba\(0\2c 240\2c 255\2c 0\.2\)\]{--tw-shadow:0 0 15px rgba(0,240,255,0.2);--tw-shadow-colored:0 0 15px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-\[0_0_50px_rgba\(255\2c 42\2c 42\2c 0\.45\)\]{--tw-shadow:0 0 50px rgba(255,42,42,0.45);--tw-shadow-colored:0 0 50px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-amber-950\/30{--tw-shadow-color:rgb(69 26 3 / 0.3);--tw-shadow:var(--tw-shadow-colored)}.shadow-emerald-500\/20{--tw-shadow-color:rgb(16 185 129 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.outline-none{outline:2px solid transparent;outline-offset:2px}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-300{transition-duration:300ms}.duration-500{transition-duration:500ms}.selection\:bg-cyan-500\/30 *::selection{background-color:rgb(6 182 212 / 0.3)}.selection\:text-cyan-200 *::selection{--tw-text-opacity:1;color:rgb(165 243 252 / var(--tw-text-opacity, 1))}.selection\:bg-cyan-500\/30::selection{background-color:rgb(6 182 212 / 0.3)}.selection\:text-cyan-200::selection{--tw-text-opacity:1;color:rgb(165 243 252 / var(--tw-text-opacity, 1))}.hover\:border-cyan-400:hover{--tw-border-opacity:1;border-color:rgb(34 211 238 / var(--tw-border-opacity, 1))}.hover\:bg-cyan-500\/30:hover{background-color:rgb(6 182 212 / 0.3)}.hover\:bg-cyan-500\/35:hover{background-color:rgb(6 182 212 / 0.35)}.hover\:bg-cyan-900\/50:hover{background-color:rgb(22 78 99 / 0.5)}.hover\:bg-cyan-950:hover{--tw-bg-opacity:1;background-color:rgb(8 51 68 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-900\/50:hover{background-color:rgb(6 78 59 / 0.5)}.hover\:bg-purple-500\/30:hover{background-color:rgb(168 85 247 / 0.3)}.hover\:bg-red-500:hover{--tw-bg-opacity:1;background-color:rgb(239 68 68 / var(--tw-bg-opacity, 1))}.hover\:bg-red-900\/40:hover{background-color:rgb(127 29 29 / 0.4)}.hover\:bg-amber-500\/35:hover{background-color:rgb(245 158 11 / 0.35)}.hover\:bg-cyan-500\/40:hover{background-color:rgb(6 182 212 / 0.4)}.hover\:bg-emerald-500\/40:hover{background-color:rgb(16 185 129 / 0.4)}.hover\:bg-red-500\/35:hover{background-color:rgb(239 68 68 / 0.35)}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.hover\:bg-red-500\/15:hover{background-color:rgb(239 68 68 / 0.15)}.hover\:bg-slate-900\/75:hover{background-color:rgb(15 23 42 / 0.75)}.hover\:bg-slate-900\/80:hover{background-color:rgb(15 23 42 / 0.8)}.hover\:from-amber-500\/40:hover{--tw-gradient-from:rgb(245 158 11 / 0.4) var(--tw-gradient-from-position);--tw-gradient-to:rgb(245 158 11 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.hover\:from-emerald-400:hover{--tw-gradient-from:#34d399 var(--tw-gradient-from-position);--tw-gradient-to:rgb(52 211 153 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.hover\:to-orange-500\/40:hover{--tw-gradient-to:rgb(249 115 22 / 0.4) var(--tw-gradient-to-position)}.hover\:to-cyan-400:hover{--tw-gradient-to:#22d3ee var(--tw-gradient-to-position)}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:text-red-400:hover{--tw-text-opacity:1;color:rgb(248 113 113 / var(--tw-text-opacity, 1))}.focus\:border-amber-400:focus{--tw-border-opacity:1;border-color:rgb(251 191 36 / var(--tw-border-opacity, 1))}.focus\:border-cyan-300:focus{--tw-border-opacity:1;border-color:rgb(103 232 249 / var(--tw-border-opacity, 1))}.focus\:border-cyan-400:focus{--tw-border-opacity:1;border-color:rgb(34 211 238 / var(--tw-border-opacity, 1))}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-cyan-400\/25:focus{--tw-ring-color:rgb(34 211 238 / 0.25)}@media (min-width: 640px){.sm\:col-span-2{grid-column:span 2 / span 2}.sm\:col-span-3{grid-column:span 3 / span 3}.sm\:col-span-5{grid-column:span 5 / span 5}.sm\:inline{display:inline}.sm\:h-36{height:9rem}.sm\:w-36{width:9rem}.sm\:w-64{width:16rem}.sm\:w-auto{width:auto}.sm\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:justify-start{justify-content:flex-start}.sm\:justify-end{justify-content:flex-end}.sm\:justify-between{justify-content:space-between}.sm\:gap-3{gap:0.75rem}.sm\:self-auto{align-self:auto}.sm\:border-t-0{border-top-width:0px}.sm\:p-5{padding:1.25rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:py-8{padding-top:2rem;padding-bottom:2rem}.sm\:pt-0{padding-top:0px}.sm\:text-left{text-align:left}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width: 768px){.md\:w-auto{width:auto}.md\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.md\:flex-row{flex-direction:row}.md\:items-center{align-items:center}.md\:justify-end{justify-content:flex-end}.md\:border-t-0{border-top-width:0px}.md\:pt-0{padding-top:0px}.md\:text-right{text-align:right}}@media (min-width: 1024px){.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:col-span-7{grid-column:span 7 / span 7}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}}</style></head>
+<body class="font-sans min-h-screen antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+    <!-- Notifikasi Toast Terapung (HUD) -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+    <!-- Banner Amaran Kritikal (Muncul jika baki negatif) -->
+    <div id="critical-alert-banner" class="hidden sticky top-0 z-40 bg-red-950/95 border-b-2 border-red-500 backdrop-blur-md px-4 py-3 alert-banner-pulse">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
+            <div class="flex items-center gap-3">
+                <span class="flex h-3 w-3 relative shrink-0">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
+                </span>
+                <p class="font-hud text-xs sm:text-sm font-bold tracking-wider text-red-200 uppercase">
+                    ⚠️ AMARAN KRITIKAL J.A.R.V.I.S.: PERBELANJAAN MELEBIHI BAJET! DEFISIT SEMASA: <span id="banner-deficit-amount" class="text-white underline">RM 0.00</span>
+                </p>
+            </div>
+            <button onclick="scrollToSection('section-daily')" class="text-xs font-hud px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white transition cursor-pointer shrink-0">
+                SEMAK BELANJA HARIAN
+            </button>
+        </div>
+    </div>
+
+    <!-- KONTENA UTAMA HUD -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-8 space-y-6">
+
+        <!-- HEADER HUD J.A.R.V.I.S. -->
+        <header class="hud-panel rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <!-- Identiti Sistem -->
+            <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-xl bg-slate-950/90 border border-cyan-400/40 flex items-center justify-center shrink-0 shadow-[0_0_15px_rgba(0,240,255,0.2)]">
+                    <svg id="header-arc-icon" class="w-8 h-8 text-cyan-400" viewBox="0 0 100 100" fill="none">
+                        <circle cx="50" cy="50" r="42" stroke="currentColor" stroke-width="5" stroke-dasharray="18 8" class="ring-cw"></circle>
+                        <circle cx="50" cy="50" r="26" stroke="currentColor" stroke-width="4" stroke-dasharray="10 6" class="ring-ccw"></circle>
+                        <circle cx="50" cy="50" r="11" fill="currentColor" class="core-pulse"></circle>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="font-hud text-lg sm:text-xl font-extrabold tracking-widest text-white">J.A.R.V.I.S. <span class="text-cyan-400">BAJET OS</span></h1>
+                        <span class="text-[10px] font-hud px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-cyan-300">V2.1</span>
+                    </div>
+                    <p class="text-xs text-cyan-200/70 tracking-wide">Sistem Kawalan &amp; Analisis Kewangan Bulanan Pintar</p>
+                </div>
+            </div>
+
+            <!-- Kawalan Sistem: Jam, Bunyi, Pasang App, Reset -->
+            <div class="flex flex-wrap items-center justify-between md:justify-end gap-2 sm:gap-3 w-full md:w-auto border-t md:border-t-0 border-cyan-500/20 pt-3 md:pt-0">
+                <div class="text-left md:text-right mr-1">
+                    <div id="hud-clock" class="font-hud text-sm font-semibold text-cyan-300 tracking-widest">22:58:14</div>
+                    <div id="hud-date" class="text-[11px] text-cyan-200/60 uppercase tracking-wider">Sel, 08 Dis 2026</div>
+                </div>
+
+                <button id="btn-install-app" onclick="openInstallModal()" class="px-3 py-2 rounded-xl border border-emerald-400/50 bg-emerald-950/40 hover:bg-emerald-900/50 text-emerald-300 text-xs font-hud flex items-center gap-1.5 transition cursor-pointer" title="Pasang sebagai Aplikasi di Telefon/PC">
+                    <span>📲</span>
+                    <span>PASANG APP</span>
+                </button>
+                
+                <button id="btn-sound-toggle" onclick="toggleSound()" class="px-3 py-2 rounded-xl border border-cyan-500/30 bg-cyan-950/40 hover:bg-cyan-900/50 text-cyan-300 text-xs font-hud flex items-center gap-1.5 transition cursor-pointer" title="Hidup/Matikan Kesan Bunyi HUD">
+                    <span id="sound-icon">🔊</span>
+                    <span id="sound-label" class="hidden sm:inline">AUDIO: ON</span>
+                </button>
+
+                <button onclick="openResetModal()" class="px-3 py-2 rounded-xl border border-red-500/30 bg-red-950/30 hover:bg-red-900/40 text-red-300 text-xs font-hud flex items-center gap-1.5 transition cursor-pointer" title="Tetapkan Semula Data">
+                    <span>↺</span>
+                    <span>RESET</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- BAR PEMILIHAN BULAN & PENUNJUK AUTO-SIMPAN -->
+        <div class="hud-panel rounded-2xl px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <!-- Penukar Bulan -->
+            <div class="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-start">
+                <button onclick="changeMonth(-1)" class="px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-cyan-950 border border-cyan-500/30 text-cyan-300 font-hud text-xs transition cursor-pointer" title="Bulan Sebelumnya">
+                    ◀ LEPAS
+                </button>
+                <div class="text-center px-3">
+                    <div class="text-[10px] font-hud text-cyan-400/70 tracking-widest uppercase">REKOD BULAN AKTIF</div>
+                    <div id="active-month-label" class="font-hud text-sm sm:text-base font-bold text-white tracking-wider uppercase">DISEMBER 2026</div>
+                </div>
+                <button onclick="changeMonth(1)" class="px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-cyan-950 border border-cyan-500/30 text-cyan-300 font-hud text-xs transition cursor-pointer" title="Bulan Seterusnya">
+                    DEPAN ▶
+                </button>
+            </div>
+
+            <!-- Penunjuk Auto-Simpan & Butang Bulan Semasa -->
+            <div class="flex items-center gap-2.5 w-full sm:w-auto justify-between sm:justify-end border-t sm:border-t-0 border-cyan-500/15 pt-2 sm:pt-0">
+                <button onclick="jumpToCurrentMonth()" class="text-[11px] font-hud px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 transition cursor-pointer">
+                    BULAN INI
+                </button>
+                <div id="autosave-indicator" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-950/50 border border-emerald-500/30 text-emerald-300 text-[11px] font-hud transition-all duration-300">
+                    <span id="autosave-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <span id="autosave-text">AUTO-SIMPAN AKTIF</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- BAHAGIAN 1: UNIT BANTUAN J.A.R.V.I.S. & INPUT GAJI -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Panel Unit Bantuan AI J.A.R.V.I.S. (Kiri) -->
+            <div class="lg:col-span-5 hud-panel rounded-2xl p-5 flex flex-col sm:flex-row items-center gap-5 relative overflow-hidden">
+                <!-- Teras Arc Reactor SVG -->
+                <div class="relative w-32 h-32 sm:w-36 sm:h-36 shrink-0 flex items-center justify-center">
+                    <svg id="jarvis-core-svg" class="w-full h-full text-cyan-400 transition-colors duration-500" viewBox="0 0 200 200" fill="none">
+                        <!-- Gelang Luar -->
+                        <circle cx="100" cy="100" r="90" stroke="currentColor" stroke-opacity="0.2" stroke-width="2"></circle>
+                        <circle cx="100" cy="100" r="82" stroke="currentColor" stroke-width="3" stroke-dasharray="30 12 8 12" class="ring-cw"></circle>
+                        <!-- Gelang Tengah -->
+                        <circle cx="100" cy="100" r="64" stroke="currentColor" stroke-opacity="0.7" stroke-width="4" stroke-dasharray="15 10" class="ring-ccw"></circle>
+                        <circle cx="100" cy="100" r="50" stroke="currentColor" stroke-opacity="0.3" stroke-width="1.5"></circle>
+                        <!-- Gelang Dalam -->
+                        <circle cx="100" cy="100" r="36" stroke="currentColor" stroke-width="5" stroke-dasharray="6 6" class="ring-cw"></circle>
+                        <!-- Teras Bercahaya -->
+                        <circle cx="100" cy="100" r="22" fill="currentColor" fill-opacity="0.25" class="core-pulse"></circle>
+                        <circle cx="100" cy="100" r="12" fill="currentColor" class="core-pulse"></circle>
+                    </svg>
+                    <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                        <span id="jarvis-core-pct" class="font-hud text-xs font-bold text-slate-950 bg-cyan-300/95 px-1.5 py-0.5 rounded shadow">30%</span>
+                    </div>
+                </div>
+
+                <!-- Paparan Status & Nasihat AI -->
+                <div class="flex-1 text-center sm:text-left space-y-2.5 w-full">
+                    <div class="flex items-center justify-center sm:justify-between gap-2">
+                        <span class="font-hud text-xs tracking-widest uppercase text-cyan-400 flex items-center gap-1.5" id="jarvis-status-badge"><span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span> STATUS: OPTIMUM</span>
+                        <span class="text-[10px] font-hud text-cyan-300/50 tracking-widest hidden sm:inline">AI-CORE ACTIVE</span>
+                    </div>
+                    
+                    <div class="bg-slate-950/60 border border-cyan-500/20 rounded-xl p-3 text-sm text-cyan-50/90 leading-relaxed min-h-[76px] flex items-center" id="jarvis-message-box">
+                        <p id="jarvis-message">"Sistem kewangan berada pada tahap optimum, Tuan. Baki lebihan semasa ialah <strong>RM 1,364.50</strong> (30% daripada gaji). Prestasi kawalan bajet sangat baik."</p>
+                    </div>
+
+                    <!-- Bar Kesihatan Bajet -->
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-[11px] font-hud text-cyan-300/80">
+                            <span>PENGGUNAAN BAJET</span>
+                            <span id="budget-usage-text">70% DIGUNAKAN</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-cyan-500/20">
+                            <div id="budget-usage-bar" class="h-full bg-gradient-to-r from-cyan-400 to-blue-500 transition-all duration-500" style="width: 70%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel Input Gaji & Kad Ringkasan Kewangan (Kanan) -->
+            <div class="lg:col-span-7 flex flex-col justify-between gap-4">
+                
+                <!-- Input Gaji Bulanan -->
+                <div class="hud-panel rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div>
+                        <label for="salary-input" class="font-hud text-xs tracking-widest text-cyan-400 uppercase block mb-1">PENDAPATAN UTAMA // GAJI BULANAN</label>
+                        <p class="text-xs text-slate-400">Masukkan jumlah gaji bersih bulanan anda (RM)</p>
+                    </div>
+                    <div class="relative w-full sm:w-64">
+                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 font-hud text-cyan-400 font-bold text-sm">RM</span>
+                        <input type="number" id="salary-input" step="0.01" min="0" placeholder="0.00" oninput="updateSalary(this.value)" class="w-full bg-slate-950/80 border border-cyan-400/40 focus:border-cyan-300 focus:ring-2 focus:ring-cyan-400/25 rounded-xl pl-12 pr-4 py-3 font-hud text-xl font-bold text-white outline-none transition text-right">
+                    </div>
+                </div>
+
+                <!-- 3 Kad Metrik Utama -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 flex-1">
+                    <!-- Kad 1: Jumlah Komitmen -->
+                    <div class="hud-panel rounded-2xl p-4 flex flex-col justify-between">
+                        <div class="flex items-center justify-between text-xs font-hud text-blue-300/80">
+                            <span>KOMITMEN &amp; BIL</span>
+                            <span class="px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-300 text-[10px]" id="commitments-pct">64%</span>
+                        </div>
+                        <div class="mt-2">
+                            <div id="total-commitments-display" class="font-hud text-lg sm:text-xl font-bold text-white truncate">RM 2,880.00</div>
+                            <p class="text-[11px] text-slate-400 mt-0.5"><span id="commitments-count">6</span> item tetap bulanan</p>
+                        </div>
+                    </div>
+
+                    <!-- Kad 2: Belanja Harian -->
+                    <div class="hud-panel rounded-2xl p-4 flex flex-col justify-between">
+                        <div class="flex items-center justify-between text-xs font-hud text-amber-300/90">
+                            <span>BELANJA HARIAN</span>
+                            <span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[10px]" id="daily-pct">6%</span>
+                        </div>
+                        <div class="mt-2">
+                            <div id="total-daily-display" class="font-hud text-lg sm:text-xl font-bold text-amber-300 truncate">RM 255.50</div>
+                            <p class="text-[11px] text-slate-400 mt-0.5"><span id="daily-count">2</span> rekod auto-tolak</p>
+                        </div>
+                    </div>
+
+                    <!-- Kad 3: Baki Semasa (Lebihan / Negatif) -->
+                    <div id="balance-card" class="hud-panel rounded-2xl p-4 flex flex-col justify-between border-cyan-400/50 bg-cyan-950/30">
+                        <div class="flex items-center justify-between text-xs font-hud text-cyan-300" id="balance-card-header">
+                            <span>BAKI LEBIHAN</span>
+                            <span class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-200 text-[10px]" id="balance-status-tag">SELAMAT</span>
+                        </div>
+                        <div class="mt-2">
+                            <div id="remaining-balance-display" class="font-hud text-xl sm:text-2xl font-extrabold text-cyan-300 truncate">RM 1,364.50</div>
+                            <p id="balance-subtext" class="text-[11px] text-cyan-200/70 mt-0.5">Lebihan sedia untuk simpanan / harian</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- BAHAGIAN 2: PECAHAN KOMITMEN & BELANJA HARIAN -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- KOLUM KIRI: KOMITMEN, BIL, NAFKAH & SEKOLAH (7/12) -->
+            <div class="lg:col-span-7 hud-panel rounded-2xl p-5 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-cyan-500/20 pb-3">
+                    <div>
+                        <h2 class="font-hud text-base sm:text-lg font-bold text-cyan-300 tracking-wide flex items-center gap-2">
+                            <span class="w-2 h-5 bg-cyan-400 rounded-sm inline-block"></span>
+                            PECAHAN KOMITMEN &amp; BIL TETAP
+                        </h2>
+                        <p class="text-xs text-slate-400 mt-0.5">Ubah nilai terus di bawah atau tambah komitmen baharu. Ditolak automatik daripada gaji.</p>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-[11px] font-hud text-slate-400 block">BAKI SELEPAS KOMITMEN</span>
+                        <span id="surplus-after-commitments" class="font-hud text-sm font-bold text-emerald-400">RM 1,620.00</span>
+                    </div>
+                </div>
+
+                <!-- Borang Tambah Komitmen Baharu -->
+                <form onsubmit="addCommitment(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-slate-950/50 p-3 rounded-xl border border-cyan-500/15">
+                    <div class="sm:col-span-5">
+                        <input type="text" id="new-commit-name" required="" placeholder="Cth: Bayaran Kereta / Takaful" class="w-full bg-slate-900/90 border border-cyan-500/30 focus:border-cyan-400 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 outline-none">
+                    </div>
+                    <div class="sm:col-span-3">
+                        <select id="new-commit-cat" class="w-full bg-slate-900/90 border border-cyan-500/30 focus:border-cyan-400 rounded-lg px-2.5 py-2 text-sm text-cyan-100 outline-none">
+                            <option value="Keluarga">Keluarga &amp; Nafkah</option>
+                            <option value="Sekolah">Duit Sekolah</option>
+                            <option value="Bil">Bil Utiliti</option>
+                            <option value="Komitmen">Komitmen / Pinjaman</option>
+                            <option value="Simpanan">Simpanan / Takaful</option>
+                        </select>
+                    </div>
+                    <div class="sm:col-span-2 relative">
+                        <input type="number" id="new-commit-amount" required="" step="0.01" min="0" placeholder="RM" class="w-full bg-slate-900/90 border border-cyan-500/30 focus:border-cyan-400 rounded-lg px-3 py-2 text-sm font-hud text-white placeholder-slate-500 outline-none">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <button type="submit" class="w-full h-full bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/60 text-cyan-200 font-hud text-xs font-bold py-2 px-3 rounded-lg transition cursor-pointer">
+                            + TAMBAH
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Senarai Komitmen -->
+                <div id="commitments-list" class="space-y-2.5 max-h-[440px] overflow-y-auto pr-1">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-950/60 hover:bg-slate-900/80 border border-emerald-500/30 rounded-xl p-3 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <button onclick="toggleCommitmentPaid(1)" title="Sudah dibayar" class="w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 transition cursor-pointer bg-emerald-500/25 border-emerald-400 text-emerald-300">
+                                ✓
+                            </button>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="font-medium text-sm text-slate-400 line-through truncate">Nafkah Isteri</span>
+                                    <span class="text-[10px] px-2 py-0.5 rounded-full border bg-pink-500/15 text-pink-300 border-pink-500/30">Keluarga</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-end gap-2 shrink-0">
+                            <div class="relative w-32">
+                                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] font-hud text-cyan-400/80">RM</span>
+                                <input type="number" step="0.01" min="0" value="500" oninput="updateCommitmentAmount(1, this.value)" class="w-full bg-slate-900 border border-cyan-500/25 focus:border-cyan-400 rounded-lg pl-9 pr-2.5 py-1.5 text-right font-hud text-sm font-semibold text-cyan-100 outline-none">
+                            </div>
+                            <button onclick="deleteCommitment(1)" class="p-2 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/15 transition cursor-pointer" title="Padam komitmen">
+                                ✕
+                            </button>
+                        </div>
+                    </div>
+                
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-950/60 hover:bg-slate-900/80 border border-cyan-500/20 rounded-xl p-3 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <button onclick="toggleCommitmentPaid(2)" title="Tandakan sudah dibayar" class="w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 transition cursor-pointer bg-slate-900 border-slate-600 text-transparent hover:border-cyan-400">
+                                ✓
+                            </button>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="font-medium text-sm text-white truncate">Duit Makan Sekolah Anak</span>
+                                    <span class="text-[10px] px-2 py-0.5 rounded-full border bg-purple-500/15 text-purple-300 border-purple-500/30">Sekolah</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-end gap-2 shrink-0">
+                            <div class="relative w-32">
+                                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] font-hud text-cyan-400/80">RM</span>
+                                <input type="number" step="0.01" min="0" value="300" oninput="updateCommitmentAmount(2, this.value)" class="w-full bg-slate-900 border border-cyan-500/25 focus:border-cyan-400 rounded-lg pl-9 pr-2.5 py-1.5 text-right font-hud text-sm font-semibold text-cyan-100 outline-none">
+                            </div>
+                            <button onclick="deleteCommitment(2)" class="p-2 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/15 transition cursor-pointer" title="Padam komitmen">
+                                ✕
+                            </button>
+                        </div>
+                    </div>
+                
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-950/60 hover:bg-slate-900/80 border border-emerald-500/30 rounded-xl p-3 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <button onclick="toggleCommitmentPaid(3)" title="Sudah dibayar" class="w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 transition cursor-pointer bg-emerald-500/25 border-emerald-400 text-emerald-300">
+                                ✓
+                            </button>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="font-medium text-sm text-slate-400 line-through truncate">Sewa / Ansuran Rumah</span>
+                                    <span class="text-[10px] px-2 py-0.5 rounded-full border bg-blue-500/15 text-blue-300 border-blue-500/30">Komitmen</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-end gap-2 shrink-0">
+                            <div class="relative w-32">
+                                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] font-hud text-cyan-400/80">RM</span>
+                                <input type="number" step="0.01" min="0" value="1100" oninput="updateCommitmentAmount(3, this.value)" class="w-full bg-slate-900 border border-cyan-500/25 focus:border-cyan-400 rounded-lg pl-9 pr-2.5 py-1.5 text-right font-hud text-sm font-semibold text-cyan-100 outline-none">
+                            </div>
+                            <button onclick="deleteCommitment(3)" class="p-2 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/15 transition cursor-pointer" title="Padam komitmen">
+                                ✕
+                            </button>
+                        </div>
+                    </div>
+                
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-950/60 hover:bg-slate-900/80 border border-cyan-500/20 rounded-xl p-3 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <button onclick="toggleCommitmentPaid(4)" title="Tandakan sudah dibayar" class="w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 transition cursor-pointer bg-slate-900 border-slate-600 text-transparent hover:border-cyan-400">
+                                ✓
+                            </button>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="font-medium text-sm text-white truncate">Ansuran Kereta</span>
+                                    <span class="text-[10px] px-2 py-0.5 rounded-full border bg-blue-500/15 text-blue-300 border-blue-500/30">Komitmen</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-end gap-2 shrink-0">
+                            <div class="relative w-32">
+                                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] font-hud text-cyan-400/80">RM</span>
+                                <input type="number" step="0.01" min="0" value="650" oninput="updateCommitmentAmount(4, this.value)" class="w-full bg-slate-900 border border-cyan-500/25 focus:border-cyan-400 rounded-lg pl-9 pr-2.5 py-1.5 text-right font-hud text-sm font-semibold text-cyan-100 outline-none">
+                            </div>
+                            <button onclick="deleteCommitment(4)" class="p-2 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/15 transition cursor-pointer" title="Padam komitmen">
+                                ✕
+                            </button>
+                        </div>
+                    </div>
+                
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-950/60 hover:bg-slate-900/80 border border-cyan-500/20 rounded-xl p-3 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <button onclick="toggleCommitmentPaid(5)" title="Tandakan sudah dibayar" class="w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 transition cursor-pointer bg-slate-900 border-slate-600 text-transparent hover:border-cyan-400">
+                                ✓
+                            </button>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="font-medium text-sm text-white truncate">Bil Elektrik &amp; Air</span>
+                                    <span class="text-[10px] px-2 py-0.5 rounded-full border bg-cyan-500/15 text-cyan-300 border-cyan-500/30">Bil</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-end gap-2 shrink-0">
+                            <div class="relative w-32">
+                                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] font-hud text-cyan-400/80">RM</span>
+                                <input type="number" step="0.01" min="0" value="180" oninput="updateCommitmentAmount(5, this.value)" class="w-full bg-slate-900 border border-cyan-500/25 focus:border-cyan-400 rounded-lg pl-9 pr-2.5 py-1.5 text-right font-hud text-sm font-semibold text-cyan-100 outline-none">
+                            </div>
+                            <button onclick="deleteCommitment(5)" class="p-2 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/15 transition cursor-pointer" title="Padam komitmen">
+                                ✕
+                            </button>
+                        </div>
+                    </div>
+                
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-950/60 hover:bg-slate-900/80 border border-cyan-500/20 rounded-xl p-3 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <button onclick="toggleCommitmentPaid(6)" title="Tandakan sudah dibayar" class="w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 transition cursor-pointer bg-slate-900 border-slate-600 text-transparent hover:border-cyan-400">
+                                ✓
+                            </button>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="font-medium text-sm text-white truncate">Bil Internet &amp; Telefon</span>
+                                    <span class="text-[10px] px-2 py-0.5 rounded-full border bg-cyan-500/15 text-cyan-300 border-cyan-500/30">Bil</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-end gap-2 shrink-0">
+                            <div class="relative w-32">
+                                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] font-hud text-cyan-400/80">RM</span>
+                                <input type="number" step="0.01" min="0" value="150" oninput="updateCommitmentAmount(6, this.value)" class="w-full bg-slate-900 border border-cyan-500/25 focus:border-cyan-400 rounded-lg pl-9 pr-2.5 py-1.5 text-right font-hud text-sm font-semibold text-cyan-100 outline-none">
+                            </div>
+                            <button onclick="deleteCommitment(6)" class="p-2 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/15 transition cursor-pointer" title="Padam komitmen">
+                                ✕
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KOLUM KANAN: BELANJA HARIAN AUTO-TOLAK (5/12) -->
+            <div id="section-daily" class="lg:col-span-5 hud-panel rounded-2xl p-5 space-y-5">
+                <div class="border-b border-cyan-500/20 pb-3">
+                    <h2 class="font-hud text-base sm:text-lg font-bold text-amber-300 tracking-wide flex items-center gap-2">
+                        <span class="w-2 h-5 bg-amber-400 rounded-sm inline-block"></span>
+                        REKOD BELANJA HARIAN (AUTO-TOLAK)
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Masukkan perbelanjaan harian daripada baki lebihan. Sistem akan tolak automatik.</p>
+                </div>
+
+                <!-- Borang Tambah Belanja Harian -->
+                <form onsubmit="addDailyExpense(event)" class="space-y-3 bg-slate-950/60 p-4 rounded-xl border border-amber-500/25">
+                    <div>
+                        <label class="text-[11px] font-hud text-amber-300/80 uppercase block mb-1">Perkara / Catatan Belanja</label>
+                        <input type="text" id="daily-name" required="" placeholder="Cth: Sarapan, Isi Minyak, Barang Dapur..." class="w-full bg-slate-900/90 border border-amber-500/30 focus:border-amber-400 rounded-lg px-3 py-2.5 text-sm text-white placeholder-slate-500 outline-none">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="text-[11px] font-hud text-amber-300/80 uppercase block mb-1">Kategori</label>
+                            <select id="daily-cat" class="w-full bg-slate-900/90 border border-amber-500/30 focus:border-amber-400 rounded-lg px-2.5 py-2.5 text-sm text-amber-100 outline-none">
+                                <option value="Makan &amp; Minum">🍽️ Makan &amp; Minum</option>
+                                <option value="Minyak &amp; Tol">⛽ Minyak &amp; Tol</option>
+                                <option value="Barang Dapur">🛒 Barang Dapur</option>
+                                <option value="Kesihatan">💊 Kesihatan</option>
+                                <option value="Lain-lain">📦 Lain-lain</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-[11px] font-hud text-amber-300/80 uppercase block mb-1">Jumlah (RM)</label>
+                            <input type="number" id="daily-amount" required="" step="0.01" min="0.01" placeholder="0.00" class="w-full bg-slate-900/90 border border-amber-500/30 focus:border-amber-400 rounded-lg px-3 py-2.5 text-sm font-hud font-bold text-amber-300 placeholder-slate-500 outline-none">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full bg-gradient-to-r from-amber-500/25 to-orange-500/25 hover:from-amber-500/40 hover:to-orange-500/40 border border-amber-400/70 text-amber-200 font-hud text-xs sm:text-sm font-bold py-3 rounded-xl transition flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-amber-950/30">
+                        <span>⚡</span> REKOD &amp; AUTO-TOLAK BAKI
+                    </button>
+                </form>
+
+                <!-- Senarai Transaksi Harian -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between text-xs font-hud text-slate-400 px-1">
+                        <span>LOG TRANSAKSI HARIAN</span>
+                        <span id="daily-log-total" class="text-amber-300">JUMLAH: RM 255.50</span>
+                    </div>
+                    <div id="daily-list" class="space-y-2 max-h-[300px] overflow-y-auto pr-1">
+                <div class="flex items-center justify-between gap-3 bg-slate-950/60 hover:bg-slate-900/75 border border-amber-500/20 rounded-xl px-3.5 py-2.5 transition">
+                    <div class="min-w-0">
+                        <div class="text-sm font-medium text-white truncate">Barang Dapur Mingguan</div>
+                        <div class="text-[11px] text-slate-400 flex items-center gap-2">
+                            <span class="text-amber-300/80">Barang Dapur</span>
+                            <span>•</span>
+                            <span>Bulan ini, 09:30</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="font-hud text-sm font-bold text-amber-300">-RM 185.50</span>
+                        <button onclick="deleteDailyExpense(101)" class="p-1.5 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/15 transition cursor-pointer text-xs" title="Padam &amp; pulangkan baki">
+                            ✕
+                        </button>
+                    </div>
+                </div>
+            
+                <div class="flex items-center justify-between gap-3 bg-slate-950/60 hover:bg-slate-900/75 border border-amber-500/20 rounded-xl px-3.5 py-2.5 transition">
+                    <div class="min-w-0">
+                        <div class="text-sm font-medium text-white truncate">Isi Minyak Kereta</div>
+                        <div class="text-[11px] text-slate-400 flex items-center gap-2">
+                            <span class="text-amber-300/80">Minyak &amp; Tol</span>
+                            <span>•</span>
+                            <span>Bulan ini, 13:15</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="font-hud text-sm font-bold text-amber-300">-RM 70.00</span>
+                        <button onclick="deleteDailyExpense(102)" class="p-1.5 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/15 transition cursor-pointer text-xs" title="Padam &amp; pulangkan baki">
+                            ✕
+                        </button>
+                    </div>
+                </div>
+            </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- BAHAGIAN 3: ANALISIS VISUAL AGIHAN GAJI -->
+        <section class="hud-panel rounded-2xl p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <h2 class="font-hud text-sm sm:text-base font-bold text-cyan-300 tracking-wider uppercase flex items-center gap-2">
+                    <span class="w-2 h-4 bg-cyan-400 rounded-sm inline-block"></span>
+                    DIAGNOSTIK AGIHAN KEWANGAN BULANAN
+                </h2>
+                <span class="text-xs text-emerald-400 font-hud" id="diagnostic-ratio">NISBAH BAKI: 30%</span>
+            </div>
+
+            <!-- Bar Visual Bertingkat -->
+            <div class="w-full h-5 bg-slate-950 rounded-full overflow-hidden border border-cyan-500/30 flex p-0.5 gap-0.5">
+                <div id="bar-commitments" class="h-full bg-gradient-to-r from-blue-600 to-cyan-500 rounded-l-full transition-all duration-500" style="width: 64%;" title="Komitmen &amp; Bil"></div>
+                <div id="bar-daily" class="h-full bg-gradient-to-r from-amber-500 to-orange-500 transition-all duration-500" style="width: 5.67778%;" title="Belanja Harian"></div>
+                <div id="bar-remaining" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-r-full transition-all duration-500" style="width: 30.3222%;" title="Baki Lebihan"></div>
+            </div>
+
+            <!-- Legenda -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div class="flex items-center justify-between bg-slate-950/50 px-3 py-2 rounded-lg border border-blue-500/20">
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-sm bg-blue-500"></span>
+                        <span class="text-slate-300">Komitmen &amp; Bil</span>
+                    </div>
+                    <span id="legend-commit" class="font-hud font-semibold text-blue-300">64% (RM 2,880.00)</span>
+                </div>
+                <div class="flex items-center justify-between bg-slate-950/50 px-3 py-2 rounded-lg border border-amber-500/20">
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-sm bg-amber-500"></span>
+                        <span class="text-slate-300">Belanja Harian</span>
+                    </div>
+                    <span id="legend-daily" class="font-hud font-semibold text-amber-300">6% (RM 255.50)</span>
+                </div>
+                <div class="flex items-center justify-between bg-slate-950/50 px-3 py-2 rounded-lg border border-emerald-500/20">
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-sm bg-emerald-400" id="legend-remain-dot"></span>
+                        <span class="text-slate-300" id="legend-remain-label">Baki Lebihan</span>
+                    </div>
+                    <span id="legend-remain" class="font-hud font-semibold text-emerald-300">30% (RM 1,364.50)</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- BAHAGIAN 4: ANALISIS & PERBANDINGAN BULAN SEBELUMNYA -->
+        <section id="section-comparison" class="hud-panel rounded-2xl p-5 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-cyan-500/20 pb-3">
+                <div>
+                    <h2 class="font-hud text-sm sm:text-base font-bold text-cyan-300 tracking-wider uppercase flex items-center gap-2">
+                        <span class="w-2 h-4 bg-purple-400 rounded-sm inline-block"></span>
+                        ANALISIS &amp; PERBANDINGAN BULAN SEBELUMNYA
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-0.5">
+                        Membandingkan <span id="comp-curr-name" class="text-cyan-200 font-semibold">DISEMBER 2026</span> berbanding <span id="comp-prev-name" class="text-purple-300 font-semibold">NOVEMBER 2026</span>
+                    </p>
+                </div>
+                <button onclick="changeMonth(-1)" class="text-[11px] font-hud px-3 py-1.5 rounded-lg bg-purple-500/15 hover:bg-purple-500/30 border border-purple-400/40 text-purple-200 transition cursor-pointer self-start sm:self-auto">
+                    LIHAT REKOD BULAN LEPAS ◀
+                </button>
+            </div>
+
+            <!-- Paparan jika tiada data bulan sebelumnya -->
+            <div id="comp-empty-state" class="hidden text-center py-6 bg-slate-950/50 border border-dashed border-purple-500/30 rounded-xl space-y-2">
+                <p class="text-sm text-slate-300">Tiada rekod data ditemui untuk <strong id="comp-empty-month" class="text-purple-300">bulan sebelumnya</strong>.</p>
+                <p class="text-xs text-slate-400">Anda boleh tekan butang <strong>◀ LEPAS</strong> di bahagian atas untuk memasukkan rekod bulan sebelumnya bagi melihat perbandingan.</p>
+            </div>
+
+            <!-- Kontena Perbandingan Utama -->
+            <div id="comp-content" class="space-y-4">
+                <!-- 3 Kad Perbandingan -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Kad 1: Jumlah Keseluruhan Belanja -->
+                    <div class="bg-slate-950/60 border border-cyan-500/20 rounded-xl p-4 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-hud text-slate-400">JUMLAH PERBELANJAAN</span>
+                            <span id="comp-spent-badge" class="text-[10px] font-hud px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">▼ -17%</span>
+                        </div>
+                        <div class="flex items-baseline justify-between gap-2">
+                            <div>
+                                <span class="text-[10px] text-cyan-300/70 block">Bulan Ini</span>
+                                <span id="comp-curr-spent" class="font-hud text-base font-bold text-white">RM 3,135.50</span>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-[10px] text-purple-300/70 block">Bulan Lepas</span>
+                                <span id="comp-prev-spent" class="font-hud text-sm font-semibold text-purple-300">RM 3,760.00</span>
+                            </div>
+                        </div>
+                        <p id="comp-spent-diff" class="text-[11px] text-emerald-300 pt-1 border-t border-slate-800">Lebih jimat RM 624.50 berbanding bulan lepas</p>
+                    </div>
+
+                    <!-- Kad 2: Belanja Harian -->
+                    <div class="bg-slate-950/60 border border-amber-500/20 rounded-xl p-4 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-hud text-amber-300/80">BELANJA HARIAN</span>
+                            <span id="comp-daily-badge" class="text-[10px] font-hud px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">▼ -70%</span>
+                        </div>
+                        <div class="flex items-baseline justify-between gap-2">
+                            <div>
+                                <span class="text-[10px] text-amber-300/70 block">Bulan Ini</span>
+                                <span id="comp-curr-daily" class="font-hud text-base font-bold text-amber-300">RM 255.50</span>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-[10px] text-purple-300/70 block">Bulan Lepas</span>
+                                <span id="comp-prev-daily" class="font-hud text-sm font-semibold text-purple-300">RM 845.00</span>
+                            </div>
+                        </div>
+                        <p id="comp-daily-diff" class="text-[11px] text-emerald-300 pt-1 border-t border-slate-800">Lebih jimat RM 589.50 berbanding bulan lepas</p>
+                    </div>
+
+                    <!-- Kad 3: Baki / Simpanan -->
+                    <div class="bg-slate-950/60 border border-emerald-500/20 rounded-xl p-4 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-hud text-emerald-300/80">BAKI LEBIHAN</span>
+                            <span id="comp-remain-badge" class="text-[10px] font-hud px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">▲ +84%</span>
+                        </div>
+                        <div class="flex items-baseline justify-between gap-2">
+                            <div>
+                                <span class="text-[10px] text-emerald-300/70 block">Bulan Ini</span>
+                                <span id="comp-curr-remain" class="font-hud text-base font-bold text-emerald-300">RM 1,364.50</span>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-[10px] text-purple-300/70 block">Bulan Lepas</span>
+                                <span id="comp-prev-remain" class="font-hud text-sm font-semibold text-purple-300">RM 740.00</span>
+                            </div>
+                        </div>
+                        <p id="comp-remain-diff" class="text-[11px] text-emerald-300 pt-1 border-t border-slate-800">Baki meningkat RM 624.50 berbanding bulan lepas</p>
+                    </div>
+                </div>
+
+                <!-- Carta Bar Perbandingan Visual -->
+                <div class="bg-slate-950/50 border border-cyan-500/15 rounded-xl p-4 space-y-3">
+                    <div class="flex items-center justify-between text-[11px] font-hud text-slate-400">
+                        <span>GRAF PERBANDINGAN PERBELANJAAN</span>
+                        <div class="flex items-center gap-3">
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-cyan-400"></span> Bulan Ini</span>
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-purple-400"></span> Bulan Lepas</span>
+                        </div>
+                    </div>
+                    <!-- Bar Komitmen -->
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs text-slate-300">
+                            <span>Komitmen &amp; Bil Tetap</span>
+                            <span id="chart-commit-text" class="font-hud text-[11px] text-cyan-200">RM 2,880.00 vs RM 2,915.00</span>
+                        </div>
+                        <div class="space-y-1">
+                            <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+                                <div id="chart-curr-commit" class="h-full bg-cyan-400 rounded-full transition-all duration-500" style="width: 98.7993%;"></div>
+                            </div>
+                            <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+                                <div id="chart-prev-commit" class="h-full bg-purple-400/80 rounded-full transition-all duration-500" style="width: 100%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Bar Belanja Harian -->
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs text-slate-300">
+                            <span>Belanja Harian</span>
+                            <span id="chart-daily-text" class="font-hud text-[11px] text-amber-200">RM 255.50 vs RM 845.00</span>
+                        </div>
+                        <div class="space-y-1">
+                            <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+                                <div id="chart-curr-daily" class="h-full bg-amber-400 rounded-full transition-all duration-500" style="width: 30.2367%;"></div>
+                            </div>
+                            <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+                                <div id="chart-prev-daily" class="h-full bg-purple-400/80 rounded-full transition-all duration-500" style="width: 100%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ulasan Pintar J.A.R.V.I.S. -->
+                <div class="bg-purple-950/30 border border-purple-400/30 rounded-xl p-3.5 flex items-start gap-3">
+                    <span class="text-lg shrink-0">🤖</span>
+                    <p id="comp-jarvis-insight" class="text-xs sm:text-sm text-purple-100 leading-relaxed"><strong class="text-emerald-300">Analisis J.A.R.V.I.S.:</strong> Prestasi cemerlang, Tuan! Jumlah perbelanjaan bulan <strong>DISEMBER 2026</strong> adalah lebih rendah sebanyak <strong class="text-emerald-300">RM 624.50</strong> berbanding <strong>NOVEMBER 2026</strong>. Teruskan momentum penjimatan ini.</p>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- MODAL AMARAN PERBELANJAAN BERLEBIHAN (OVER-BUDGET) -->
+    <div id="overbudget-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="bg-slate-950 border-2 border-red-500 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-[0_0_50px_rgba(255,42,42,0.45)] relative overflow-hidden">
+            <div class="flex items-center gap-3 text-red-400 border-b border-red-500/30 pb-3">
+                <div class="w-10 h-10 rounded-full bg-red-500/20 border border-red-500 flex items-center justify-center text-xl animate-pulse">⚠️</div>
+                <div>
+                    <h3 class="font-hud text-base font-bold tracking-wider uppercase text-red-400">AMARAN: BAJET MELEBIHI HAD!</h3>
+                    <p class="text-[11px] font-hud text-red-300/70">PROTOKOL KESELAMATAN KEWANGAN DIAKTIFKAN</p>
+                </div>
+            </div>
+            <p class="text-sm text-slate-200 leading-relaxed">
+                Tuan, perbelanjaan terkini telah menyebabkan baki bajet bulanan Tuan jatuh ke paras <strong class="text-red-400">NEGATIF</strong>.
+            </p>
+            <div class="bg-red-950/50 border border-red-500/40 rounded-xl p-4 text-center">
+                <span class="text-xs font-hud text-red-300 block uppercase">BAKI SEMASA (DEFISIT)</span>
+                <span id="modal-deficit-value" class="font-hud text-2xl font-extrabold text-red-400">RM 0.00</span>
+            </div>
+            <p class="text-xs text-slate-400">
+                Cadangan J.A.R.V.I.S.: Sila semak semula log belanja harian atau tangguhkan perbelanjaan tidak penting buat masa ini.
+            </p>
+            <button onclick="closeOverbudgetModal()" class="w-full bg-red-600 hover:bg-red-500 text-white font-hud text-xs font-bold py-3 rounded-xl transition cursor-pointer tracking-wider">
+                FAHAM, SAYA AKAN KAWAL PERBELANJAAN
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL PENGESAHAN RESET DATA -->
+    <div id="reset-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="hud-panel rounded-2xl max-w-md w-full p-6 space-y-4 border-cyan-400/50">
+            <h3 class="font-hud text-base font-bold text-cyan-300 tracking-wider uppercase">TETAPKAN SEMULA SISTEM?</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+                Pilih tindakan untuk data bajet anda. Semua perubahan disimpan secara automatik dalam pelayar anda.
+            </p>
+            <div class="space-y-2.5 pt-2">
+                <button onclick="clearDailyOnly()" class="w-full bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 font-hud text-xs font-bold py-2.5 rounded-xl transition cursor-pointer">
+                    KOSONGKAN BELANJA HARIAN SAHAJA (BULAN BAHARU)
+                </button>
+                <button onclick="resetToDefault()" class="w-full bg-red-500/20 hover:bg-red-500/35 border border-red-400/50 text-red-200 font-hud text-xs font-bold py-2.5 rounded-xl transition cursor-pointer">
+                    RESET SEMUA DATA KE CONTOH ASAL
+                </button>
+                <button onclick="closeResetModal()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-hud text-xs font-bold py-2.5 rounded-xl transition cursor-pointer">
+                    BATAL
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PASANG APLIKASI (PWA), SALIN KOD & BACKUP DATA -->
+    <div id="install-app-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto hidden">
+        <div class="hud-panel rounded-2xl max-w-lg w-full p-6 space-y-4 border-emerald-400/50 my-auto">
+            <div class="flex items-center justify-between border-b border-cyan-500/20 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-2xl">📲</span>
+                    <div>
+                        <h3 class="font-hud text-sm sm:text-base font-bold text-emerald-300 tracking-wider uppercase">PASANG SEBAGAI APLIKASI</h3>
+                        <p class="text-[11px] text-slate-400">Buka terus dari skrin telefon tanpa perlu buka pautan</p>
+                    </div>
+                </div>
+                <button onclick="closeInstallModal()" class="text-slate-400 hover:text-white p-1.5 cursor-pointer">✕</button>
+            </div>
+
+            <!-- Butang Pasang Automatik (Muncul jika disokong oleh pelayar) -->
+            <div id="native-install-box" class="hidden">
+                <button onclick="triggerNativeInstall()" class="w-full bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-hud text-xs sm:text-sm font-extrabold py-3.5 rounded-xl transition cursor-pointer shadow-lg shadow-emerald-500/20">
+                    ⚡ PASANG APLIKASI J.A.R.V.I.S. SEKARANG
+                </button>
+            </div>
+
+            <!-- Butang Mudah Untuk Pengguna Telefon: Salin Kod / Muat Turun index.html -->
+            <div class="bg-emerald-950/35 border border-emerald-400/40 rounded-xl p-3.5 space-y-2">
+                <div class="font-hud text-xs text-emerald-300 font-bold">📋 SALIN KOD / MUAT TURUN FAIL (UNTUK GITHUB)</div>
+                <p class="text-[11px] text-slate-300">Tekan salah satu butang di bawah untuk terus salin semua kod atau muat turun fail <strong>index.html</strong> tanpa perlu <em>Select All</em>:</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                    <button onclick="copyFullSourceCode()" class="bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-400/70 text-emerald-100 font-hud text-[11px] font-bold py-2.5 px-3 rounded-lg transition cursor-pointer">
+                        📋 SALIN SEMUA KOD
+                    </button>
+                    <button onclick="downloadIndexHtml()" class="bg-cyan-500/25 hover:bg-cyan-500/40 border border-cyan-400/70 text-cyan-100 font-hud text-[11px] font-bold py-2.5 px-3 rounded-lg transition cursor-pointer">
+                        ⬇ MUAT TURUN index.html
+                    </button>
+                </div>
+            </div>
+
+            <!-- Panduan Langkah Demi Langkah -->
+            <div class="space-y-3 text-xs sm:text-sm text-slate-200">
+                <div class="bg-slate-950/70 border border-cyan-500/20 rounded-xl p-3.5 space-y-1.5">
+                    <div class="font-hud text-xs text-cyan-300 font-bold">📱 ANDROID (GOOGLE CHROME)</div>
+                    <ol class="list-decimal list-inside space-y-1 text-slate-300 text-xs">
+                        <li>Buka pautan aplikasi anda dalam pelayar <strong>Chrome</strong>.</li>
+                        <li>Tekan ikon <strong>3 titik (⋮)</strong> di penjuru atas kanan.</li>
+                        <li>Pilih <strong>"Add to Home screen"</strong> atau <strong>"Install app"</strong>.</li>
+                        <li>Ikon <strong>J.A.R.V.I.S. Bajet</strong> akan muncul di skrin utama telefon anda!</li>
+                    </ol>
+                </div>
+
+                <div class="bg-slate-950/70 border border-cyan-500/20 rounded-xl p-3.5 space-y-1.5">
+                    <div class="font-hud text-xs text-cyan-300 font-bold">🍎 IPHONE / IPAD (SAFARI)</div>
+                    <ol class="list-decimal list-inside space-y-1 text-slate-300 text-xs">
+                        <li>Buka pautan aplikasi anda dalam pelayar <strong>Safari</strong>.</li>
+                        <li>Tekan ikon <strong>Share (kotak anak panah ke atas ↑)</strong> di bar bawah.</li>
+                        <li>Skrol ke bawah dan pilih <strong>"Add to Home Screen"</strong>.</li>
+                        <li>Tekan <strong>Add</strong> di penjuru atas kanan.</li>
+                    </ol>
+                </div>
+
+                <div class="bg-slate-950/70 border border-amber-500/25 rounded-xl p-3.5 space-y-2">
+                    <div class="font-hud text-xs text-amber-300 font-bold">💾 BACKUP &amp; PINDAH DATA</div>
+                    <p class="text-[11px] text-slate-400">Semua data anda disimpan automatik dalam peranti ini. Anda juga boleh muat turun salinan data (.json) sebagai simpanan.</p>
+                    <div class="flex flex-wrap gap-2 pt-1">
+                        <button onclick="exportDataJson()" class="flex-1 bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/50 text-cyan-200 font-hud text-[11px] font-bold py-2 px-3 rounded-lg transition cursor-pointer">
+                            ⬇ EKSPORT BACKUP
+                        </button>
+                        <label class="flex-1 text-center bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 font-hud text-[11px] font-bold py-2 px-3 rounded-lg transition cursor-pointer">
+                            ⬆ IMPORT BACKUP
+                            <input type="file" accept=".json" onchange="importDataJson(event)" class="hidden">
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="closeInstallModal()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 font-hud text-xs font-bold py-2.5 rounded-xl transition cursor-pointer">
+                TUTUP
+            </button>
+        </div>
+    </div>
+
+    <!-- SKRIP LOGIK SISTEM J.A.R.V.I.S. -->
+    <script>
+        /**
+         * Konfigurasi Data Multi-Bulan & PWA Manifest Dinamik
+         */
+        const STORAGE_KEY_V2 = 'jarvis_budget_os_v2';
+        const STORAGE_KEY_V1 = 'jarvis_budget_os_v1';
+
+        const MONTH_NAMES_MS = [
+            'JANUARI', 'FEBRUARI', 'MAC', 'APRIL', 'MEI', 'JUN',
+            'JULAI', 'OGOS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DISEMBER'
+        ];
+
+        function getMonthKey(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            return `${y}-${m}`;
+        }
+
+        function getOffsetMonthKey(monthKey, offsetMonths) {
+            const [y, m] = monthKey.split('-').map(Number);
+            const d = new Date(y, (m - 1) + offsetMonths, 1);
+            return getMonthKey(d);
+        }
+
+        function formatMonthLabel(monthKey) {
+            const [y, m] = monthKey.split('-').map(Number);
+            return `${MONTH_NAMES_MS[m - 1]} ${y}`;
+        }
+
+        const CURRENT_MONTH_KEY = getMonthKey(new Date());
+        const PREV_MONTH_KEY = getOffsetMonthKey(CURRENT_MONTH_KEY, -1);
+
+        /**
+         * Data contoh awal: Menyertakan bulan semasa & bulan sebelumnya
+         * supaya fungsi analisis perbandingan bulan lepas terus dapat dilihat.
+         */
+        function buildDefaultState() {
+            return {
+                soundEnabled: true,
+                activeMonth: CURRENT_MONTH_KEY,
+                months: {
+                    [CURRENT_MONTH_KEY]: {
+                        salary: 4500,
+                        commitments: [
+                            { id: 1, name: 'Nafkah Isteri', category: 'Keluarga', amount: 500, paid: true },
+                            { id: 2, name: 'Duit Makan Sekolah Anak', category: 'Sekolah', amount: 300, paid: false },
+                            { id: 3, name: 'Sewa / Ansuran Rumah', category: 'Komitmen', amount: 1100, paid: true },
+                            { id: 4, name: 'Ansuran Kereta', category: 'Komitmen', amount: 650, paid: false },
+                            { id: 5, name: 'Bil Elektrik & Air', category: 'Bil', amount: 180, paid: false },
+                            { id: 6, name: 'Bil Internet & Telefon', category: 'Bil', amount: 150, paid: false }
+                        ],
+                        dailyExpenses: [
+                            { id: 101, name: 'Barang Dapur Mingguan', category: 'Barang Dapur', amount: 185.50, timestamp: 'Bulan ini, 09:30' },
+                            { id: 102, name: 'Isi Minyak Kereta', category: 'Minyak & Tol', amount: 70.00, timestamp: 'Bulan ini, 13:15' }
+                        ]
+                    },
+                    [PREV_MONTH_KEY]: {
+                        salary: 4500,
+                        commitments: [
+                            { id: 201, name: 'Nafkah Isteri', category: 'Keluarga', amount: 500, paid: true },
+                            { id: 202, name: 'Duit Makan Sekolah Anak', category: 'Sekolah', amount: 300, paid: true },
+                            { id: 203, name: 'Sewa / Ansuran Rumah', category: 'Komitmen', amount: 1100, paid: true },
+                            { id: 204, name: 'Ansuran Kereta', category: 'Komitmen', amount: 650, paid: true },
+                            { id: 205, name: 'Bil Elektrik & Air', category: 'Bil', amount: 215, paid: true },
+                            { id: 206, name: 'Bil Internet & Telefon', category: 'Bil', amount: 150, paid: true }
+                        ],
+                        dailyExpenses: [
+                            { id: 301, name: 'Barang Dapur & Pasar', category: 'Barang Dapur', amount: 420.00, timestamp: 'Bulan lepas' },
+                            { id: 302, name: 'Minyak & Tol Sebulan', category: 'Minyak & Tol', amount: 260.00, timestamp: 'Bulan lepas' },
+                            { id: 303, name: 'Makan Luar Keluarga', category: 'Makan & Minum', amount: 165.00, timestamp: 'Bulan lepas' }
+                        ]
+                    }
+                }
+            };
+        }
+
+        let appState = loadState();
+        let wasNegative = false;
+        let saveFlashTimeout = null;
+        let deferredInstallPrompt = null;
+
+        /**
+         * Dapatkan data bulan aktif semasa
+         */
+        function getActiveMonthData() {
+            if (!appState.months[appState.activeMonth]) {
+                appState.months[appState.activeMonth] = {
+                    salary: 0,
+                    commitments: [],
+                    dailyExpenses: []
+                };
+            }
+            return appState.months[appState.activeMonth];
+        }
+
+        /**
+         * Muatkan data daripada localStorage (dengan migrasi automatik dari v1 jika ada)
+         */
+        function loadState() {
+            try {
+                const savedV2 = localStorage.getItem(STORAGE_KEY_V2);
+                if (savedV2) {
+                    const parsed = JSON.parse(savedV2);
+                    if (parsed && parsed.months && typeof parsed.months === 'object') {
+                        return {
+                            soundEnabled: typeof parsed.soundEnabled === 'boolean' ? parsed.soundEnabled : true,
+                            activeMonth: parsed.activeMonth || CURRENT_MONTH_KEY,
+                            months: parsed.months
+                        };
+                    }
+                }
+
+                // Migrasi daripada versi 1 supaya data sedia ada pengguna tidak hilang
+                const savedV1 = localStorage.getItem(STORAGE_KEY_V1);
+                if (savedV1) {
+                    const old = JSON.parse(savedV1);
+                    const migrated = buildDefaultState();
+                    migrated.soundEnabled = typeof old.soundEnabled === 'boolean' ? old.soundEnabled : true;
+                    migrated.months[CURRENT_MONTH_KEY] = {
+                        salary: typeof old.salary === 'number' ? old.salary : 4500,
+                        commitments: Array.isArray(old.commitments) ? old.commitments : [],
+                        dailyExpenses: Array.isArray(old.dailyExpenses) ? old.dailyExpenses : []
+                    };
+                    return migrated;
+                }
+            } catch (e) {
+                console.error('Gagal memuatkan data simpanan:', e);
+            }
+            return buildDefaultState();
+        }
+
+        /**
+         * Simpan data ke localStorage secara automatik + nyalakan penunjuk HUD
+         */
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY_V2, JSON.stringify(appState));
+                flashAutoSaveIndicator();
+            } catch (e) {
+                console.error('Gagal menyimpan data:', e);
+            }
+        }
+
+        /**
+         * Kesan visual penunjuk "AUTO-SIMPAN" setiap kali data diubah/ditambah
+         */
+        function flashAutoSaveIndicator() {
+            const box = document.getElementById('autosave-indicator');
+            const dot = document.getElementById('autosave-dot');
+            const txt = document.getElementById('autosave-text');
+            if (!box || !txt) return;
+
+            box.classList.add('border-cyan-400', 'bg-cyan-950/80', 'text-cyan-200', 'scale-105');
+            dot.classList.add('animate-ping');
+            txt.textContent = '✓ DISIMPAN AUTOMATIK';
+
+            clearTimeout(saveFlashTimeout);
+            saveFlashTimeout = setTimeout(() => {
+                box.classList.remove('border-cyan-400', 'bg-cyan-950/80', 'text-cyan-200', 'scale-105');
+                dot.classList.remove('animate-ping');
+                txt.textContent = 'AUTO-SIMPAN AKTIF';
+            }, 1400);
+        }
+
+        /**
+         * Tukar Bulan (Lepas / Depan) - Salin komitmen tetap jika bulan baharu belum wujud
+         */
+        function changeMonth(offset) {
+            const targetKey = getOffsetMonthKey(appState.activeMonth, offset);
+            const currentData = getActiveMonthData();
+
+            if (!appState.months[targetKey]) {
+                if (offset > 0) {
+                    appState.months[targetKey] = {
+                        salary: currentData.salary,
+                        commitments: currentData.commitments.map((c, idx) => ({
+                            ...c,
+                            id: Date.now() + idx,
+                            paid: false
+                        })),
+                        dailyExpenses: []
+                    };
+                    showToast(`Bulan ${formatMonthLabel(targetKey)} dijana. Gaji & komitmen tetap disalin automatik!`, 'info');
+                } else {
+                    appState.months[targetKey] = {
+                        salary: currentData.salary,
+                        commitments: [],
+                        dailyExpenses: []
+                    };
+                    showToast(`Membuka rekod kosong untuk ${formatMonthLabel(targetKey)}.`, 'info');
+                }
+            }
+
+            appState.activeMonth = targetKey;
+            wasNegative = false;
+            saveState();
+            playHudSound('click');
+            document.getElementById('salary-input').value = getActiveMonthData().salary;
+            renderAll(false);
+        }
+
+        function jumpToCurrentMonth() {
+            if (appState.activeMonth === CURRENT_MONTH_KEY) return;
+            appState.activeMonth = CURRENT_MONTH_KEY;
+            wasNegative = false;
+            saveState();
+            playHudSound('click');
+            document.getElementById('salary-input').value = getActiveMonthData().salary;
+            showToast(`Kembali ke bulan semasa (${formatMonthLabel(CURRENT_MONTH_KEY)}).`, 'info');
+            renderAll(false);
+        }
+
+        /**
+         * Format nombor ke Ringgit Malaysia (RM)
+         */
+        function formatRM(num) {
+            const isNeg = num < 0;
+            const formatted = Math.abs(num).toLocaleString('ms-MY', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+            return (isNeg ? '-RM ' : 'RM ') + formatted;
+        }
+
+        /**
+         * Penjana Kesan Bunyi HUD menggunakan Web Audio API
+         */
+        let audioCtx = null;
+        function playHudSound(type = 'click') {
+            if (!appState.soundEnabled) return;
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+
+                if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(880, now);
+                    osc.frequency.exponentialRampToValueAtTime(1320, now + 0.06);
+                    gain.gain.setValueAtTime(0.06, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                } else if (type === 'deduct') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(620, now);
+                    osc.frequency.exponentialRampToValueAtTime(420, now + 0.12);
+                    gain.gain.setValueAtTime(0.07, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+                    osc.start(now);
+                    osc.stop(now + 0.15);
+                } else if (type === 'alert') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(440, now);
+                    osc.frequency.setValueAtTime(320, now + 0.15);
+                    osc.frequency.setValueAtTime(440, now + 0.30);
+                    gain.gain.setValueAtTime(0.09, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+                    osc.start(now);
+                    osc.stop(now + 0.5);
+                }
+            } catch (err) {
+                // Abaikan jika pelayar menyekat audio sebelum interaksi
+            }
+        }
+
+        function toggleSound() {
+            appState.soundEnabled = !appState.soundEnabled;
+            saveState();
+            updateSoundUI();
+            if (appState.soundEnabled) playHudSound('click');
+            showToast(appState.soundEnabled ? 'Kesan audio HUD diaktifkan.' : 'Kesan audio HUD dimatikan.', 'info');
+        }
+
+        function updateSoundUI() {
+            const icon = document.getElementById('sound-icon');
+            const label = document.getElementById('sound-label');
+            icon.textContent = appState.soundEnabled ? '🔊' : '🔇';
+            label.textContent = appState.soundEnabled ? 'AUDIO: ON' : 'AUDIO: OFF';
+        }
+
+        /**
+         * Papar Notifikasi Toast HUD
+         */
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            let styles = 'border-cyan-400/60 bg-slate-950/90 text-cyan-100';
+            let icon = '💠';
+            if (type === 'warning') {
+                styles = 'border-amber-400/70 bg-amber-950/90 text-amber-100';
+                icon = '⚡';
+            } else if (type === 'danger') {
+                styles = 'border-red-500 bg-red-950/95 text-red-100 shadow-[0_0_20px_rgba(255,42,42,0.4)]';
+                icon = '🚨';
+            }
+
+            toast.className = `pointer-events-auto border ${styles} backdrop-blur-md px-4 py-3 rounded-xl text-xs sm:text-sm flex items-center gap-2.5 shadow-lg transition-all duration-300 translate-x-4 opacity-0`;
+            toast.innerHTML = `<span class="text-base shrink-0">${icon}</span><span class="leading-snug">${message}</span>`;
+            
+            container.appendChild(toast);
+            
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-x-4', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-x-4', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        /**
+         * Kemas kini Gaji Bulanan (Auto-Simpan)
+         */
+        function updateSalary(val) {
+            const parsed = parseFloat(val);
+            const mData = getActiveMonthData();
+            mData.salary = isNaN(parsed) || parsed < 0 ? 0 : parsed;
+            saveState();
+            renderAll(false);
+        }
+
+        /**
+         * Tambah Komitmen Baharu (Auto-Simpan)
+         */
+        function addCommitment(e) {
+            e.preventDefault();
+            const nameEl = document.getElementById('new-commit-name');
+            const catEl = document.getElementById('new-commit-cat');
+            const amtEl = document.getElementById('new-commit-amount');
+
+            const name = nameEl.value.trim();
+            const amount = parseFloat(amtEl.value);
+
+            if (!name || isNaN(amount) || amount < 0) return;
+
+            getActiveMonthData().commitments.push({
+                id: Date.now(),
+                name: name,
+                category: catEl.value,
+                amount: amount,
+                paid: false
+            });
+
+            nameEl.value = '';
+            amtEl.value = '';
+
+            saveState();
+            playHudSound('click');
+            showToast(`Komitmen "${name}" (${formatRM(amount)}) ditambah & disimpan automatik.`, 'info');
+            renderAll(true);
+        }
+
+        /**
+         * Ubah nilai komitmen secara langsung (Auto-Simpan)
+         */
+        function updateCommitmentAmount(id, newVal) {
+            const item = getActiveMonthData().commitments.find(c => c.id === id);
+            if (!item) return;
+            const parsed = parseFloat(newVal);
+            item.amount = isNaN(parsed) || parsed < 0 ? 0 : parsed;
+            saveState();
+            renderAll(false, false);
+        }
+
+        /**
+         * Tandakan Komitmen Sudah Bayar / Belum (Auto-Simpan)
+         */
+        function toggleCommitmentPaid(id) {
+            const item = getActiveMonthData().commitments.find(c => c.id === id);
+            if (!item) return;
+            item.paid = !item.paid;
+            saveState();
+            playHudSound('click');
+            renderAll(false);
+        }
+
+        /**
+         * Padam Komitmen (Auto-Simpan)
+         */
+        function deleteCommitment(id) {
+            const mData = getActiveMonthData();
+            const item = mData.commitments.find(c => c.id === id);
+            mData.commitments = mData.commitments.filter(c => c.id !== id);
+            saveState();
+            playHudSound('click');
+            if (item) showToast(`Komitmen "${item.name}" dipadamkan.`, 'info');
+            renderAll(false);
+        }
+
+        /**
+         * Tambah Belanja Harian (Auto-Tolak & Auto-Simpan)
+         */
+        function addDailyExpense(e) {
+            e.preventDefault();
+            const nameEl = document.getElementById('daily-name');
+            const catEl = document.getElementById('daily-cat');
+            const amtEl = document.getElementById('daily-amount');
+
+            const name = nameEl.value.trim();
+            const amount = parseFloat(amtEl.value);
+
+            if (!name || isNaN(amount) || amount <= 0) return;
+
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit', hour12: false });
+            const dateStr = now.toLocaleDateString('ms-MY', { day: '2-digit', month: 'short' });
+
+            getActiveMonthData().dailyExpenses.unshift({
+                id: Date.now(),
+                name: name,
+                category: catEl.value,
+                amount: amount,
+                timestamp: `${dateStr}, ${timeStr}`
+            });
+
+            nameEl.value = '';
+            amtEl.value = '';
+
+            saveState();
+            
+            const totals = calculateTotalsFor(getActiveMonthData());
+            if (totals.remaining < 0) {
+                playHudSound('alert');
+                showToast(`AMARAN! Auto-tolak ${formatRM(amount)} menyebabkan baki NEGATIF!`, 'danger');
+                openOverbudgetModal(totals.remaining);
+            } else {
+                playHudSound('deduct');
+                showToast(`Disimpan & auto-tolak ${formatRM(amount)} untuk "${name}". Baki: ${formatRM(totals.remaining)}`, 'warning');
+            }
+
+            renderAll(true);
+        }
+
+        /**
+         * Padam Belanja Harian (Pulangkan Baki & Auto-Simpan)
+         */
+        function deleteDailyExpense(id) {
+            const mData = getActiveMonthData();
+            const item = mData.dailyExpenses.find(d => d.id === id);
+            mData.dailyExpenses = mData.dailyExpenses.filter(d => d.id !== id);
+            saveState();
+            playHudSound('click');
+            if (item) showToast(`Rekod "${item.name}" dipadam. ${formatRM(item.amount)} dipulangkan ke baki.`, 'info');
+            renderAll(false);
+        }
+
+        /**
+         * Kira Jumlah Kewangan untuk Mana-Mana Bulan
+         */
+        function calculateTotalsFor(monthData) {
+            if (!monthData) {
+                return { totalCommitments: 0, totalDaily: 0, surplusAfterCommitments: 0, remaining: 0, totalSpent: 0, salary: 0 };
+            }
+            const salary = Number(monthData.salary) || 0;
+            const totalCommitments = (monthData.commitments || []).reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+            const totalDaily = (monthData.dailyExpenses || []).reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+            const surplusAfterCommitments = salary - totalCommitments;
+            const remaining = salary - totalCommitments - totalDaily;
+            const totalSpent = totalCommitments + totalDaily;
+
+            return {
+                salary,
+                totalCommitments,
+                totalDaily,
+                surplusAfterCommitments,
+                remaining,
+                totalSpent
+            };
+        }
+
+        /**
+         * Render Keseluruhan Antaramuka HUD
+         */
+        function renderAll(triggerAlertModalIfNewlyNegative = false, rerenderCommitList = true) {
+            const mData = getActiveMonthData();
+            const t = calculateTotalsFor(mData);
+            const salary = t.salary;
+
+            document.getElementById('active-month-label').textContent = formatMonthLabel(appState.activeMonth);
+
+            document.getElementById('total-commitments-display').textContent = formatRM(t.totalCommitments);
+            document.getElementById('commitments-count').textContent = mData.commitments.length;
+
+            document.getElementById('total-daily-display').textContent = formatRM(t.totalDaily);
+            document.getElementById('daily-count').textContent = mData.dailyExpenses.length;
+            document.getElementById('daily-log-total').textContent = `JUMLAH: ${formatRM(t.totalDaily)}`;
+
+            const surplusEl = document.getElementById('surplus-after-commitments');
+            surplusEl.textContent = formatRM(t.surplusAfterCommitments);
+            surplusEl.className = `font-hud text-sm font-bold ${t.surplusAfterCommitments < 0 ? 'text-red-400' : 'text-emerald-400'}`;
+
+            const commitPct = salary > 0 ? Math.min(999, Math.round((t.totalCommitments / salary) * 100)) : 0;
+            const dailyPct = salary > 0 ? Math.min(999, Math.round((t.totalDaily / salary) * 100)) : 0;
+            const spentPct = salary > 0 ? Math.round((t.totalSpent / salary) * 100) : (t.totalSpent > 0 ? 100 : 0);
+            const remainPct = salary > 0 ? Math.round((t.remaining / salary) * 100) : 0;
+
+            document.getElementById('commitments-pct').textContent = `${commitPct}%`;
+            document.getElementById('daily-pct').textContent = `${dailyPct}%`;
+
+            updateJarvisHUDStatus(t, salary, spentPct, remainPct, triggerAlertModalIfNewlyNegative);
+            updateDiagnosticBars(t, salary, commitPct, dailyPct, remainPct);
+            renderPreviousMonthComparison(t);
+
+            if (rerenderCommitList) {
+                renderCommitmentsList();
+            }
+
+            renderDailyList();
+        }
+
+        /**
+         * Render Bahagian Analisis & Perbandingan Bulan Sebelumnya
+         */
+        function renderPreviousMonthComparison(currTotals) {
+            const prevKey = getOffsetMonthKey(appState.activeMonth, -1);
+            const currName = formatMonthLabel(appState.activeMonth);
+            const prevName = formatMonthLabel(prevKey);
+
+            document.getElementById('comp-curr-name').textContent = currName;
+            document.getElementById('comp-prev-name').textContent = prevName;
+
+            const prevData = appState.months[prevKey];
+            const emptyBox = document.getElementById('comp-empty-state');
+            const contentBox = document.getElementById('comp-content');
+
+            const hasPrevData = prevData && (prevData.salary > 0 || prevData.commitments.length > 0 || prevData.dailyExpenses.length > 0);
+
+            if (!hasPrevData) {
+                document.getElementById('comp-empty-month').textContent = prevName;
+                emptyBox.classList.remove('hidden');
+                contentBox.classList.add('hidden');
+                return;
+            }
+
+            emptyBox.classList.add('hidden');
+            contentBox.classList.remove('hidden');
+
+            const prevTotals = calculateTotalsFor(prevData);
+
+            function applyDiffUI(currVal, prevVal, badgeId, diffId, lowerIsBetter = true) {
+                const diff = currVal - prevVal;
+                const pct = prevVal !== 0 ? Math.round((diff / Math.abs(prevVal)) * 100) : (currVal > 0 ? 100 : 0);
+                const badge = document.getElementById(badgeId);
+                const diffEl = document.getElementById(diffId);
+
+                if (Math.abs(diff) < 0.01) {
+                    badge.className = 'text-[10px] font-hud px-2 py-0.5 rounded-full bg-slate-800 text-slate-300';
+                    badge.textContent = 'SAMA (0%)';
+                    diffEl.className = 'text-[11px] text-slate-400 pt-1 border-t border-slate-800';
+                    diffEl.textContent = 'Sama seperti bulan sebelumnya';
+                    return;
+                }
+
+                const isGood = lowerIsBetter ? diff < 0 : diff > 0;
+                const arrow = diff > 0 ? '▲' : '▼';
+                const sign = diff > 0 ? '+' : '-';
+
+                badge.className = isGood
+                    ? 'text-[10px] font-hud px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                    : 'text-[10px] font-hud px-2 py-0.5 rounded-full bg-red-500/20 text-red-300 border border-red-500/40';
+                badge.textContent = `${arrow} ${sign}${Math.abs(pct)}%`;
+
+                diffEl.className = isGood
+                    ? 'text-[11px] text-emerald-300 pt-1 border-t border-slate-800'
+                    : 'text-[11px] text-red-300 pt-1 border-t border-slate-800';
+
+                if (lowerIsBetter) {
+                    diffEl.textContent = diff < 0
+                        ? `Lebih jimat ${formatRM(Math.abs(diff))} berbanding bulan lepas`
+                        : `Meningkat ${formatRM(diff)} berbanding bulan lepas`;
+                } else {
+                    diffEl.textContent = diff > 0
+                        ? `Baki meningkat ${formatRM(diff)} berbanding bulan lepas`
+                        : `Baki berkurang ${formatRM(Math.abs(diff))} berbanding bulan lepas`;
+                }
+            }
+
+            document.getElementById('comp-curr-spent').textContent = formatRM(currTotals.totalSpent);
+            document.getElementById('comp-prev-spent').textContent = formatRM(prevTotals.totalSpent);
+            applyDiffUI(currTotals.totalSpent, prevTotals.totalSpent, 'comp-spent-badge', 'comp-spent-diff', true);
+
+            document.getElementById('comp-curr-daily').textContent = formatRM(currTotals.totalDaily);
+            document.getElementById('comp-prev-daily').textContent = formatRM(prevTotals.totalDaily);
+            applyDiffUI(currTotals.totalDaily, prevTotals.totalDaily, 'comp-daily-badge', 'comp-daily-diff', true);
+
+            document.getElementById('comp-curr-remain').textContent = formatRM(currTotals.remaining);
+            document.getElementById('comp-prev-remain').textContent = formatRM(prevTotals.remaining);
+            applyDiffUI(currTotals.remaining, prevTotals.remaining, 'comp-remain-badge', 'comp-remain-diff', false);
+
+            const maxCommit = Math.max(currTotals.totalCommitments, prevTotals.totalCommitments, 1);
+            document.getElementById('chart-commit-text').textContent = `${formatRM(currTotals.totalCommitments)} vs ${formatRM(prevTotals.totalCommitments)}`;
+            document.getElementById('chart-curr-commit').style.width = `${(currTotals.totalCommitments / maxCommit) * 100}%`;
+            document.getElementById('chart-prev-commit').style.width = `${(prevTotals.totalCommitments / maxCommit) * 100}%`;
+
+            const maxDaily = Math.max(currTotals.totalDaily, prevTotals.totalDaily, 1);
+            document.getElementById('chart-daily-text').textContent = `${formatRM(currTotals.totalDaily)} vs ${formatRM(prevTotals.totalDaily)}`;
+            document.getElementById('chart-curr-daily').style.width = `${(currTotals.totalDaily / maxDaily) * 100}%`;
+            document.getElementById('chart-prev-daily').style.width = `${(prevTotals.totalDaily / maxDaily) * 100}%`;
+
+            const insightEl = document.getElementById('comp-jarvis-insight');
+            const spentDiff = currTotals.totalSpent - prevTotals.totalSpent;
+            if (spentDiff < 0) {
+                insightEl.innerHTML = `<strong class="text-emerald-300">Analisis J.A.R.V.I.S.:</strong> Prestasi cemerlang, Tuan! Jumlah perbelanjaan bulan <strong>${currName}</strong> adalah lebih rendah sebanyak <strong class="text-emerald-300">${formatRM(Math.abs(spentDiff))}</strong> berbanding <strong>${prevName}</strong>. Teruskan momentum penjimatan ini.`;
+            } else if (spentDiff > 0) {
+                insightEl.innerHTML = `<strong class="text-amber-300">Analisis J.A.R.V.I.S.:</strong> Perhatian Tuan, jumlah perbelanjaan bulan <strong>${currName}</strong> telah meningkat sebanyak <strong class="text-red-300">${formatRM(spentDiff)}</strong> berbanding <strong>${prevName}</strong>. Semak kategori belanja harian untuk mengelakkan pembaziran.`;
+            } else {
+                insightEl.innerHTML = `<strong class="text-cyan-300">Analisis J.A.R.V.I.S.:</strong> Corak perbelanjaan bulan <strong>${currName}</strong> adalah konsisten dan sama seperti <strong>${prevName}</strong>.`;
+            }
+        }
+
+        /**
+         * Kemas kini Visual Teras J.A.R.V.I.S., Warna HUD, dan Mesej AI
+         */
+        function updateJarvisHUDStatus(t, salary, spentPct, remainPct, triggerAlertModal) {
+            const body = document.body;
+            const coreSvg = document.getElementById('jarvis-core-svg');
+            const headerArc = document.getElementById('header-arc-icon');
+            const corePct = document.getElementById('jarvis-core-pct');
+            const statusBadge = document.getElementById('jarvis-status-badge');
+            const msgEl = document.getElementById('jarvis-message');
+            const usageBar = document.getElementById('budget-usage-bar');
+            const usageText = document.getElementById('budget-usage-text');
+            
+            const balanceCard = document.getElementById('balance-card');
+            const balanceHeader = document.getElementById('balance-card-header');
+            const balanceTag = document.getElementById('balance-status-tag');
+            const balanceVal = document.getElementById('remaining-balance-display');
+            const balanceSub = document.getElementById('balance-subtext');
+            const alertBanner = document.getElementById('critical-alert-banner');
+
+            balanceVal.textContent = formatRM(t.remaining);
+            usageText.textContent = `${spentPct}% DIGUNAKAN`;
+            usageBar.style.width = `${Math.min(100, Math.max(0, spentPct))}%`;
+
+            const isNegative = t.remaining < 0;
+            const isLow = !isNegative && salary > 0 && remainPct <= 15;
+
+            if (isNegative) {
+                body.classList.add('alert-mode');
+                alertBanner.classList.remove('hidden');
+                document.getElementById('banner-deficit-amount').textContent = formatRM(t.remaining);
+
+                coreSvg.className = 'w-full h-full text-red-500 transition-colors duration-500';
+                headerArc.className = 'w-8 h-8 text-red-500';
+                corePct.className = 'font-hud text-xs font-bold text-white bg-red-600 px-1.5 py-0.5 rounded shadow animate-pulse';
+                corePct.textContent = 'DEFISIT';
+
+                statusBadge.className = 'font-hud text-xs tracking-widest uppercase text-red-400 flex items-center gap-1.5';
+                statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span> STATUS: AMARAN KRITIKAL`;
+
+                usageBar.className = 'h-full bg-gradient-to-r from-red-600 to-rose-400 transition-all duration-500';
+
+                balanceCard.className = 'hud-panel rounded-2xl p-4 flex flex-col justify-between border-red-500 bg-red-950/40 alert-banner-pulse';
+                balanceHeader.className = 'flex items-center justify-between text-xs font-hud text-red-300';
+                balanceTag.className = 'px-1.5 py-0.5 rounded bg-red-500 text-white text-[10px] font-bold';
+                balanceTag.textContent = 'NEGATIF!';
+                balanceVal.className = 'font-hud text-xl sm:text-2xl font-extrabold text-red-400 truncate';
+                balanceSub.className = 'text-[11px] text-red-300 mt-0.5 font-medium';
+                balanceSub.textContent = 'Anda telah berbelanja berlebihan!';
+
+                msgEl.innerHTML = `<span class="text-red-300">"<strong>AMARAN TUAN!</strong> Perbelanjaan telah melebihi pendapatan sebanyak <strong>${formatRM(Math.abs(t.remaining))}</strong>. Sila hentikan perbelanjaan tidak penting serta-merta."</span>`;
+
+                if (triggerAlertModal && !wasNegative) {
+                    openOverbudgetModal(t.remaining);
+                }
+            } else if (isLow) {
+                body.classList.remove('alert-mode');
+                alertBanner.classList.add('hidden');
+
+                coreSvg.className = 'w-full h-full text-amber-400 transition-colors duration-500';
+                headerArc.className = 'w-8 h-8 text-amber-400';
+                corePct.className = 'font-hud text-xs font-bold text-slate-950 bg-amber-400 px-1.5 py-0.5 rounded shadow';
+                corePct.textContent = `${remainPct}%`;
+
+                statusBadge.className = 'font-hud text-xs tracking-widest uppercase text-amber-400 flex items-center gap-1.5';
+                statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> STATUS: BERHATI-HATI`;
+
+                usageBar.className = 'h-full bg-gradient-to-r from-amber-500 to-yellow-400 transition-all duration-500';
+
+                balanceCard.className = 'hud-panel rounded-2xl p-4 flex flex-col justify-between border-amber-400/60 bg-amber-950/25';
+                balanceHeader.className = 'flex items-center justify-between text-xs font-hud text-amber-300';
+                balanceTag.className = 'px-1.5 py-0.5 rounded bg-amber-500/25 text-amber-200 text-[10px]';
+                balanceTag.textContent = 'PARAS RENDAH';
+                balanceVal.className = 'font-hud text-xl sm:text-2xl font-extrabold text-amber-300 truncate';
+                balanceSub.className = 'text-[11px] text-amber-200/80 mt-0.5';
+                balanceSub.textContent = 'Baki tinggal sedikit, kawal belanja';
+
+                msgEl.innerHTML = `<span class="text-amber-100">"Perhatian Tuan, baki lebihan kini berada di paras rendah (<strong>${formatRM(t.remaining)}</strong>). Cadangan saya, hadkan perbelanjaan harian sehingga gaji seterusnya."</span>`;
+            } else {
+                body.classList.remove('alert-mode');
+                alertBanner.classList.add('hidden');
+
+                coreSvg.className = 'w-full h-full text-cyan-400 transition-colors duration-500';
+                headerArc.className = 'w-8 h-8 text-cyan-400';
+                corePct.className = 'font-hud text-xs font-bold text-slate-950 bg-cyan-300/95 px-1.5 py-0.5 rounded shadow';
+                corePct.textContent = salary > 0 ? `${remainPct}%` : '0%';
+
+                statusBadge.className = 'font-hud text-xs tracking-widest uppercase text-cyan-400 flex items-center gap-1.5';
+                statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span> STATUS: OPTIMUM`;
+
+                usageBar.className = 'h-full bg-gradient-to-r from-cyan-400 to-blue-500 transition-all duration-500';
+
+                balanceCard.className = 'hud-panel rounded-2xl p-4 flex flex-col justify-between border-cyan-400/50 bg-cyan-950/30';
+                balanceHeader.className = 'flex items-center justify-between text-xs font-hud text-cyan-300';
+                balanceTag.className = 'px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-200 text-[10px]';
+                balanceTag.textContent = 'SELAMAT';
+                balanceVal.className = 'font-hud text-xl sm:text-2xl font-extrabold text-cyan-300 truncate';
+                balanceSub.className = 'text-[11px] text-cyan-200/70 mt-0.5';
+                balanceSub.textContent = 'Lebihan sedia untuk simpanan / harian';
+
+                if (salary === 0) {
+                    msgEl.innerHTML = `"Selamat datang, Tuan. Sila masukkan jumlah <strong>Gaji Bulanan</strong> Tuan untuk memulakan simulasi dan pemantauan bajet."`;
+                } else {
+                    msgEl.innerHTML = `"Sistem kewangan berada pada tahap optimum, Tuan. Baki lebihan semasa ialah <strong>${formatRM(t.remaining)}</strong> (${remainPct}% daripada gaji). Prestasi kawalan bajet sangat baik."`;
+                }
+            }
+
+            wasNegative = isNegative;
+        }
+
+        /**
+         * Kemas kini Bar Diagnostik Agihan
+         */
+        function updateDiagnosticBars(t, salary, commitPct, dailyPct, remainPct) {
+            const barCommit = document.getElementById('bar-commitments');
+            const barDaily = document.getElementById('bar-daily');
+            const barRemain = document.getElementById('bar-remaining');
+
+            if (salary <= 0) {
+                barCommit.style.width = '0%';
+                barDaily.style.width = '0%';
+                barRemain.style.width = '0%';
+            } else {
+                const totalBase = Math.max(salary, t.totalSpent);
+                const wCommit = (t.totalCommitments / totalBase) * 100;
+                const wDaily = (t.totalDaily / totalBase) * 100;
+                const wRemain = t.remaining > 0 ? (t.remaining / totalBase) * 100 : 0;
+
+                barCommit.style.width = `${wCommit}%`;
+                barDaily.style.width = `${wDaily}%`;
+                barRemain.style.width = `${wRemain}%`;
+            }
+
+            document.getElementById('legend-commit').textContent = `${commitPct}% (${formatRM(t.totalCommitments)})`;
+            document.getElementById('legend-daily').textContent = `${dailyPct}% (${formatRM(t.totalDaily)})`;
+            
+            const remainLegend = document.getElementById('legend-remain');
+            const remainLabel = document.getElementById('legend-remain-label');
+            const remainDot = document.getElementById('legend-remain-dot');
+            const diagRatio = document.getElementById('diagnostic-ratio');
+
+            if (t.remaining < 0) {
+                remainLabel.textContent = 'Defisit (Negatif)';
+                remainDot.className = 'w-3 h-3 rounded-sm bg-red-500';
+                remainLegend.className = 'font-hud font-semibold text-red-400';
+                remainLegend.textContent = `${remainPct}% (${formatRM(t.remaining)})`;
+                diagRatio.className = 'text-xs text-red-400 font-hud font-bold';
+                diagRatio.textContent = `DEFISIT: ${formatRM(t.remaining)}`;
+            } else {
+                remainLabel.textContent = 'Baki Lebihan';
+                remainDot.className = 'w-3 h-3 rounded-sm bg-emerald-400';
+                remainLegend.className = 'font-hud font-semibold text-emerald-300';
+                remainLegend.textContent = `${remainPct}% (${formatRM(t.remaining)})`;
+                diagRatio.className = 'text-xs text-emerald-400 font-hud';
+                diagRatio.textContent = `NISBAH BAKI: ${remainPct}%`;
+            }
+        }
+
+        /**
+         * Render Senarai Komitmen & Bil
+         */
+        function renderCommitmentsList() {
+            const container = document.getElementById('commitments-list');
+            const commitments = getActiveMonthData().commitments;
+            
+            if (commitments.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 text-slate-500 border border-dashed border-cyan-500/20 rounded-xl">
+                        <p class="text-sm">Tiada komitmen direkodkan untuk bulan ini. Tambah komitmen pertama anda di atas.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const catColors = {
+                'Keluarga': 'bg-pink-500/15 text-pink-300 border-pink-500/30',
+                'Sekolah': 'bg-purple-500/15 text-purple-300 border-purple-500/30',
+                'Bil': 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
+                'Komitmen': 'bg-blue-500/15 text-blue-300 border-blue-500/30',
+                'Simpanan': 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+            };
+
+            container.innerHTML = commitments.map(item => {
+                const badgeStyle = catColors[item.category] || 'bg-slate-700 text-slate-300 border-slate-600';
+                return `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-950/60 hover:bg-slate-900/80 border ${item.paid ? 'border-emerald-500/30' : 'border-cyan-500/20'} rounded-xl p-3 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <button onclick="toggleCommitmentPaid(${item.id})" title="${item.paid ? 'Sudah dibayar' : 'Tandakan sudah dibayar'}" class="w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 transition cursor-pointer ${item.paid ? 'bg-emerald-500/25 border-emerald-400 text-emerald-300' : 'bg-slate-900 border-slate-600 text-transparent hover:border-cyan-400'}">
+                                ✓
+                            </button>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="font-medium text-sm ${item.paid ? 'text-slate-400 line-through' : 'text-white'} truncate">${escapeHtml(item.name)}</span>
+                                    <span class="text-[10px] px-2 py-0.5 rounded-full border ${badgeStyle}">${escapeHtml(item.category)}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-end gap-2 shrink-0">
+                            <div class="relative w-32">
+                                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] font-hud text-cyan-400/80">RM</span>
+                                <input 
+                                    type="number" 
+                                    step="0.01" 
+                                    min="0"
+                                    value="${item.amount}" 
+                                    oninput="updateCommitmentAmount(${item.id}, this.value)"
+                                    class="w-full bg-slate-900 border border-cyan-500/25 focus:border-cyan-400 rounded-lg pl-9 pr-2.5 py-1.5 text-right font-hud text-sm font-semibold text-cyan-100 outline-none"
+                                >
+                            </div>
+                            <button onclick="deleteCommitment(${item.id})" class="p-2 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/15 transition cursor-pointer" title="Padam komitmen">
+                                ✕
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /**
+         * Render Senarai Belanja Harian
+         */
+        function renderDailyList() {
+            const container = document.getElementById('daily-list');
+            const dailyExpenses = getActiveMonthData().dailyExpenses;
+
+            if (dailyExpenses.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 text-slate-500 border border-dashed border-amber-500/20 rounded-xl">
+                        <p class="text-xs">Belum ada perbelanjaan harian direkodkan untuk bulan ini.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = dailyExpenses.map(item => `
+                <div class="flex items-center justify-between gap-3 bg-slate-950/60 hover:bg-slate-900/75 border border-amber-500/20 rounded-xl px-3.5 py-2.5 transition">
+                    <div class="min-w-0">
+                        <div class="text-sm font-medium text-white truncate">${escapeHtml(item.name)}</div>
+                        <div class="text-[11px] text-slate-400 flex items-center gap-2">
+                            <span class="text-amber-300/80">${escapeHtml(item.category)}</span>
+                            <span>•</span>
+                            <span>${escapeHtml(item.timestamp)}</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="font-hud text-sm font-bold text-amber-300">-${formatRM(item.amount)}</span>
+                        <button onclick="deleteDailyExpense(${item.id})" class="p-1.5 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/15 transition cursor-pointer text-xs" title="Padam & pulangkan baki">
+                            ✕
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        /**
+         * Keselamatan XSS asas untuk teks input pengguna
+         */
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        /**
+         * Kawalan Modal Amaran & Reset
+         */
+        function openOverbudgetModal(deficit) {
+            document.getElementById('modal-deficit-value').textContent = formatRM(deficit);
+            document.getElementById('overbudget-modal').classList.remove('hidden');
+        }
+
+        function closeOverbudgetModal() {
+            playHudSound('click');
+            document.getElementById('overbudget-modal').classList.add('hidden');
+        }
+
+        function openResetModal() {
+            playHudSound('click');
+            document.getElementById('reset-modal').classList.remove('hidden');
+        }
+
+        function closeResetModal() {
+            playHudSound('click');
+            document.getElementById('reset-modal').classList.add('hidden');
+        }
+
+        function clearDailyOnly() {
+            getActiveMonthData().dailyExpenses = [];
+            saveState();
+            closeResetModal();
+            showToast(`Rekod belanja harian bagi ${formatMonthLabel(appState.activeMonth)} telah dikosongkan.`, 'info');
+            renderAll(false);
+        }
+
+        function resetToDefault() {
+            appState = buildDefaultState();
+            saveState();
+            document.getElementById('salary-input').value = getActiveMonthData().salary;
+            closeResetModal();
+            showToast('Sistem J.A.R.V.I.S. telah ditetapkan semula ke konfigurasi asal.', 'info');
+            renderAll(false);
+        }
+
+        /**
+         * Modal Pasang Aplikasi (PWA), Salin Kod 1-Tekan & Muat Turun index.html
+         */
+        function openInstallModal() {
+            playHudSound('click');
+            document.getElementById('install-app-modal').classList.remove('hidden');
+        }
+
+        function closeInstallModal() {
+            playHudSound('click');
+            document.getElementById('install-app-modal').classList.add('hidden');
+        }
+
+        function getCleanSourceCode() {
+            const clone = document.documentElement.cloneNode(true);
+            ['install-app-modal', 'overbudget-modal', 'reset-modal', 'critical-alert-banner'].forEach(id => {
+                const el = clone.querySelector('#' + id);
+                if (el && !el.classList.contains('hidden')) el.classList.add('hidden');
+            });
+            const toastBox = clone.querySelector('#toast-container');
+            if (toastBox) toastBox.innerHTML = '';
+            const blobManifest = clone.querySelector('link[rel="manifest"][href^="blob:"]');
+            if (blobManifest) blobManifest.remove();
+            return '<!DOCTYPE html>\n' + clone.outerHTML;
+        }
+
+        function copyFullSourceCode() {
+            const htmlCode = getCleanSourceCode();
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(htmlCode).then(() => {
+                    playHudSound('click');
+                    showToast('Semua kod berjaya disalin! Terus Paste ke dalam fail index.html di GitHub.', 'info');
+                }).catch(() => {
+                    fallbackCopyText(htmlCode);
+                });
+            } else {
+                fallbackCopyText(htmlCode);
+            }
+        }
+
+        function fallbackCopyText(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.top = '-9999px';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            ta.setSelectionRange(0, text.length);
+            try {
+                document.execCommand('copy');
+                playHudSound('click');
+                showToast('Semua kod berjaya disalin! Terus Paste ke dalam fail index.html di GitHub.', 'info');
+            } catch (e) {
+                showToast('Sila guna butang "MUAT TURUN index.html" di sebelah.', 'warning');
+            }
+            document.body.removeChild(ta);
+        }
+
+        function downloadIndexHtml() {
+            try {
+                const htmlCode = getCleanSourceCode();
+                const blob = new Blob([htmlCode], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'index.html';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                playHudSound('click');
+                showToast('Fail index.html dimuat turun ke telefon anda! Anda boleh terus muat naik fail ini ke GitHub.', 'info');
+            } catch (e) {
+                showToast('Gagal memuat turun fail. Sila cuba butang Salin Semua Kod.', 'danger');
+            }
+        }
+
+        async function triggerNativeInstall() {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            const { outcome } = await deferredInstallPrompt.userChoice;
+            if (outcome === 'accepted') {
+                showToast('Aplikasi J.A.R.V.I.S. sedang dipasang ke peranti anda!', 'info');
+                closeInstallModal();
+            }
+            deferredInstallPrompt = null;
+            document.getElementById('native-install-box').classList.add('hidden');
+        }
+
+        function exportDataJson() {
+            try {
+                const dataStr = JSON.stringify(appState, null, 2);
+                const blob = new Blob([dataStr], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `jarvis-bajet-backup-${CURRENT_MONTH_KEY}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                playHudSound('click');
+                showToast('Fail backup data (.json) telah dimuat turun!', 'info');
+            } catch (err) {
+                showToast('Gagal mengeksport data backup.', 'danger');
+            }
+        }
+
+        function importDataJson(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported && imported.months && typeof imported.months === 'object') {
+                        appState = imported;
+                        saveState();
+                        document.getElementById('salary-input').value = getActiveMonthData().salary;
+                        renderAll(false);
+                        closeInstallModal();
+                        playHudSound('click');
+                        showToast('Data backup berjaya dipulihkan!', 'info');
+                    } else {
+                        showToast('Format fail backup tidak sah.', 'danger');
+                    }
+                } catch (err) {
+                    showToast('Gagal membaca fail backup.', 'danger');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        /**
+         * Jana Web App Manifest secara dinamik untuk sokongan PWA
+         */
+        function injectDynamicManifest() {
+            try {
+                const manifest = {
+                    name: 'J.A.R.V.I.S. Sistem Bajet Bulanan',
+                    short_name: 'JARVIS Bajet',
+                    description: 'Sistem Kawalan & Analisis Bajet Bulanan Pintar',
+                    start_url: '.',
+                    display: 'standalone',
+                    background_color: '#030a14',
+                    theme_color: '#030a14',
+                    icons: [
+                        {
+                            src: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='110' fill='%23030a14'/><circle cx='256' cy='256' r='180' stroke='%2300f0ff' stroke-width='24' fill='none' stroke-dasharray='80 40'/><circle cx='256' cy='256' r='110' stroke='%2300f0ff' stroke-width='20' fill='none'/><circle cx='256' cy='256' r='52' fill='%2300f0ff'/></svg>",
+                            sizes: '512x512',
+                            type: 'image/svg+xml'
+                        }
+                    ]
+                };
+                const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                const manifestURL = URL.createObjectURL(blob);
+                const link = document.createElement('link');
+                link.rel = 'manifest';
+                link.href = manifestURL;
+                document.head.appendChild(link);
+            } catch (e) {
+                // Abaikan jika persekitaran tidak menyokong blob manifest
+            }
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const nativeBox = document.getElementById('native-install-box');
+            if (nativeBox) nativeBox.classList.remove('hidden');
+        });
+
+        function scrollToSection(id) {
+            const el = document.getElementById(id);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        /**
+         * Jam Masa Nyata HUD
+         */
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('hud-clock').textContent = now.toLocaleTimeString('ms-MY', {
+                hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+            });
+            document.getElementById('hud-date').textContent = now.toLocaleDateString('ms-MY', {
+                weekday: 'short', day: '2-digit', month: 'short', year: 'numeric'
+            });
+        }
+
+        /**
+         * Permulaan Aplikasi
+         */
+        window.addEventListener('DOMContentLoaded', () => {
+            injectDynamicManifest();
+            document.getElementById('salary-input').value = getActiveMonthData().salary;
+            updateSoundUI();
+            updateClock();
+            setInterval(updateClock, 1000);
+            renderAll(false);
+        });
+    </script>
+
+</body></html>
